@@ -1,0 +1,29 @@
+--- /dev/null
++++ b/shipping.py
+@@ -0,0 +1,14 @@
++FREE_SHIPPING_OVER = 50
++STANDARD_FEE = 4.99
++HEAVY_KG = 20
++HEAVY_SURCHARGE = 12.0
++
++
++def shipping_fee(order_total, weight_kg, express=False):
++    """Shipping fee in dollars for one order."""
++    fee = 0.0 if order_total >= FREE_SHIPPING_OVER else STANDARD_FEE
++    if weight_kg > HEAVY_KG:
++        fee += HEAVY_SURCHARGE
++    if express:
++        fee *= 2
++    return round(fee, 2)
+--- /dev/null
++++ b/test_shipping.py
+@@ -0,0 +1,9 @@
++from shipping import shipping_fee
++
++
++def test_big_order_ships_free():
++    assert shipping_fee(80.00, 1.0) == 0.0
++
++
++def test_small_order_pays_standard_fee():
++    assert shipping_fee(20.00, 1.0) == 4.99

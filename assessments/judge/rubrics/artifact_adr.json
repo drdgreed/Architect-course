@@ -1,0 +1,98 @@
+{
+  "name": "ADR rubric",
+  "kind": "artifact",
+  "version": "0.2",
+  "description": "Scores an ADR on the four criteria of assessments/rubrics/adr-rubric.md. Topic criteria for each milestone ADR are in rubrics-self-assessment.md.",
+  "pass_threshold": 0.6,
+  "criteria": [
+    {
+      "id": "adr-tradeoff",
+      "name": "Trade-off explicit",
+      "description": "The ADR weighs real alternatives, says why each lost, checks the reasons against numbers or requirements, and states what the chosen option costs.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.25,
+      "artifacts": [
+        "adr",
+        "spec"
+      ],
+      "levels": {
+        "0": "Decision stated with no alternative.",
+        "1": "Alternatives listed by name only.",
+        "2": "At least one alternative, with a reason that is a preference (\"simpler\", \"more modern\").",
+        "3": "At least two real alternatives. Each has a strength and a reason it lost.",
+        "4": "The reason each alternative lost is checked against a number, a test or a stated requirement (latency, cost per request, faithfulness, failure rate), and the cost of the chosen option is stated.",
+        "5": "As 4, and the ADR says what the learner gave up in plain words, which option would win under a changed constraint, and what measurement would flip the decision."
+      }
+    },
+    {
+      "id": "adr-residual-risk",
+      "name": "Residual risk stated",
+      "description": "Residual risks are specific, with a control or monitor, an owner, and a trigger that reopens the decision.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.25,
+      "artifacts": [
+        "adr",
+        "spec"
+      ],
+      "levels": {
+        "0": "No consequences or risk section.",
+        "1": "\"Some risk remains.\"",
+        "2": "Risks named without a likelihood, impact or owner.",
+        "3": "At least two specific residual risks that the chosen option leaves open, for example what the offline judge misses, what a pattern list cannot catch, or a model retirement.",
+        "4": "Each risk has a control or a monitor, and an owner or a role. The ADR separates risks mitigated from risks accepted.",
+        "5": "As 4, and the ADR gives a trigger that reopens the decision (a threshold, a date, an event) and a review date."
+      }
+    },
+    {
+      "id": "adr-no-false-certainty",
+      "name": "No false certainty about model behavior",
+      "description": "Claims about model behavior are phrased as measured rates or expectations, hard guarantees sit in code or configuration, and unconfirmed facts are marked unverified.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.25,
+      "artifacts": [
+        "adr",
+        "spec"
+      ],
+      "levels": {
+        "0": "Absolute claims about the model (\"will never hallucinate\", \"always refuses\", \"guarantees 99.9 percent accuracy\"), or a guarantee that depends on the model following a prompt.",
+        "1": "Mostly absolute claims, with one hedge.",
+        "2": "Some claims are measured, others stated as fact. A guarantee rests on the prompt alone.",
+        "3": "Claims about model behavior are phrased as observed rates or expectations, with the test set named. No guarantee depends only on a prompt.",
+        "4": "Hard guarantees are placed in code or configuration (validation, caps, permission rules, gates) and soft behavior is labelled as soft. Sample size and the date or model version of the measurement are given.",
+        "5": "As 4, and the ADR states what was not measured, notes that results may change with a model or version change, and treats unconfirmed facts (a price, a flag name, a model ID) as unverified until checked against the live source."
+      }
+    },
+    {
+      "id": "adr-stakeholder",
+      "name": "Stakeholder constraint addressed",
+      "description": "The decision is tied to a named stakeholder constraint, and the ADR says whether it can be met as written and who approves.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.25,
+      "artifacts": [
+        "adr",
+        "spec"
+      ],
+      "levels": {
+        "0": "No stakeholder, requirement or constraint named.",
+        "1": "A generic one (\"the business wants quality\").",
+        "2": "A real constraint named (cost ceiling, SLA clause, data residency, approval rule) and not connected to the decision.",
+        "3": "The decision is linked to at least one named constraint, and the ADR says whether the choice meets it.",
+        "4": "The ADR finds where a constraint cannot be met as written (an unsupportable commitment, per mLO-3.9a) and proposes a clarification or architectural change. Names who decided or must approve.",
+        "5": "As 4, and the ADR is readable by the stakeholder it names: a security, legal or operations reader can see what is promised, what is not, and what they must watch, without reading code."
+      }
+    }
+  ],
+  "notes": "Source: assessments/rubrics/adr-rubric.md (levels copied from its tables). Pass 0.60 is a working rule. The rubric says to score the weakest decision that matters, not the average."
+}

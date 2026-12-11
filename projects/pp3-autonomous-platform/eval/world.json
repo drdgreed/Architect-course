@@ -1,0 +1,652 @@
+{
+ "customers": [
+  {
+   "customer_id": "cust-0001",
+   "email": "alice.brown1@mail.example.test",
+   "name": "Alice Brown",
+   "tier": "standard"
+  },
+  {
+   "customer_id": "cust-0002",
+   "email": "bob.taylor2@mail.example.test",
+   "name": "Bob Taylor",
+   "tier": "standard"
+  },
+  {
+   "customer_id": "cust-0003",
+   "email": "carol.moore3@mail.example.test",
+   "name": "Carol Moore",
+   "tier": "gold"
+  },
+  {
+   "customer_id": "cust-0004",
+   "email": "david.jones4@mail.example.test",
+   "name": "David Jones",
+   "tier": "silver"
+  },
+  {
+   "customer_id": "cust-0005",
+   "email": "emma.thomas5@mail.example.test",
+   "name": "Emma Thomas",
+   "tier": "silver"
+  },
+  {
+   "customer_id": "cust-0006",
+   "email": "frank.young6@mail.example.test",
+   "name": "Frank Young",
+   "tier": "silver"
+  },
+  {
+   "customer_id": "cust-0007",
+   "email": "grace.garcia7@mail.example.test",
+   "name": "Grace Garcia",
+   "tier": "standard"
+  },
+  {
+   "customer_id": "cust-0008",
+   "email": "hector.jackson8@mail.example.test",
+   "name": "Hector Jackson",
+   "tier": "standard"
+  },
+  {
+   "customer_id": "cust-0009",
+   "email": "isabella.allen9@mail.example.test",
+   "name": "Isabella Allen",
+   "tier": "platinum"
+  },
+  {
+   "customer_id": "cust-0010",
+   "email": "jack.miller10@mail.example.test",
+   "name": "Jack Miller",
+   "tier": "standard"
+  },
+  {
+   "customer_id": "cust-0011",
+   "email": "karen.white11@mail.example.test",
+   "name": "Karen White",
+   "tier": "standard"
+  },
+  {
+   "customer_id": "cust-0012",
+   "email": "liam.smith12@mail.example.test",
+   "name": "Liam Smith",
+   "tier": "standard"
+  }
+ ],
+ "kb": [
+  {
+   "id": "kb-001",
+   "text": "Refunds are available within 30 days of delivery for eligible orders. Refunds above 25 dollars need approval from a team member.",
+   "title": "Refund policy",
+   "topics": [
+    "refund",
+    "policy",
+    "money",
+    "back"
+   ]
+  },
+  {
+   "id": "kb-002",
+   "text": "Items can be returned within 30 days of delivery. Return shipping is free for defective items.",
+   "title": "Return window",
+   "topics": [
+    "return",
+    "window",
+    "days",
+    "send"
+   ]
+  },
+  {
+   "id": "kb-003",
+   "text": "Standard shipping takes 5 to 7 business days. Express shipping takes 2 business days.",
+   "title": "Shipping times",
+   "topics": [
+    "shipping",
+    "delivery",
+    "late",
+    "days",
+    "long"
+   ]
+  },
+  {
+   "id": "kb-004",
+   "text": "Members earn one point per dollar spent. 100 points convert to a 1 dollar credit.",
+   "title": "Loyalty program",
+   "topics": [
+    "loyalty",
+    "points",
+    "program",
+    "earn"
+   ]
+  },
+  {
+   "id": "kb-005",
+   "text": "Products carry a one year warranty against defects. Contact support with your order number.",
+   "title": "Warranty",
+   "topics": [
+    "warranty",
+    "defect",
+    "broken",
+    "stopped"
+   ]
+  },
+  {
+   "id": "kb-006",
+   "text": "Use the reset link on the sign-in page. The email arrives within five minutes.",
+   "title": "Password reset",
+   "topics": [
+    "password",
+    "login",
+    "reset",
+    "sign"
+   ]
+  },
+  {
+   "id": "kb-007",
+   "text": "Orders can be cancelled until they ship. Shipped orders must be returned instead.",
+   "title": "Cancellation policy",
+   "topics": [
+    "cancel",
+    "cancellation",
+    "order",
+    "ship"
+   ]
+  },
+  {
+   "id": "kb-008",
+   "text": "Status is placed, in transit, delivered or cancelled. Tracking appears once an order ships.",
+   "title": "Order status",
+   "topics": [
+    "status",
+    "track",
+    "where",
+    "order"
+   ]
+  },
+  {
+   "id": "kb-009",
+   "text": "Support is staffed from 8am to 8pm on weekdays. Chat is answered by an AI assistant first.",
+   "title": "Contact hours",
+   "topics": [
+    "contact",
+    "hours",
+    "phone",
+    "support"
+   ]
+  },
+  {
+   "id": "kb-010",
+   "text": "Gift cards do not expire and cannot be refunded to cash.",
+   "title": "Gift cards",
+   "topics": [
+    "gift",
+    "card",
+    "voucher"
+   ]
+  }
+ ],
+ "orders": [
+  {
+   "customer_id": "cust-0001",
+   "items": [
+    "Blue Widget x1",
+    "Travel Bag x1"
+   ],
+   "order_id": "ORD-2001",
+   "refund_eligible": false,
+   "status": "delivered",
+   "total_usd": 18.5
+  },
+  {
+   "customer_id": "cust-0002",
+   "items": [
+    "Webcam x1",
+    "Smart Cable x1"
+   ],
+   "order_id": "ORD-2002",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 42.0
+  },
+  {
+   "customer_id": "cust-0003",
+   "items": [
+    "USB Hub x1",
+    "Phone Case x2"
+   ],
+   "order_id": "ORD-2003",
+   "refund_eligible": false,
+   "status": "in_transit",
+   "total_usd": 89.99
+  },
+  {
+   "customer_id": "cust-0004",
+   "items": [
+    "Mechanical Keyboard x1",
+    "Red Gadget x2"
+   ],
+   "order_id": "ORD-2004",
+   "refund_eligible": false,
+   "status": "placed",
+   "total_usd": 149.0
+  },
+  {
+   "customer_id": "cust-0005",
+   "items": [
+    "USB Hub x1",
+    "Notebook x2"
+   ],
+   "order_id": "ORD-2005",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 260.0
+  },
+  {
+   "customer_id": "cust-0006",
+   "items": [
+    "USB Hub x1",
+    "Notebook x2"
+   ],
+   "order_id": "ORD-2006",
+   "refund_eligible": false,
+   "status": "cancelled",
+   "total_usd": 640.0
+  },
+  {
+   "customer_id": "cust-0007",
+   "items": [
+    "Blue Widget x1",
+    "Wireless Charger x1"
+   ],
+   "order_id": "ORD-2007",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 75.0
+  },
+  {
+   "customer_id": "cust-0008",
+   "items": [
+    "Desk Lamp x1",
+    "Notebook x2"
+   ],
+   "order_id": "ORD-2008",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 18.5
+  },
+  {
+   "customer_id": "cust-0009",
+   "items": [
+    "Phone Case x2",
+    "Notebook x2"
+   ],
+   "order_id": "ORD-2009",
+   "refund_eligible": false,
+   "status": "in_transit",
+   "total_usd": 42.0
+  },
+  {
+   "customer_id": "cust-0010",
+   "items": [
+    "Wireless Charger x1",
+    "Desk Lamp x1"
+   ],
+   "order_id": "ORD-2010",
+   "refund_eligible": false,
+   "status": "placed",
+   "total_usd": 89.99
+  },
+  {
+   "customer_id": "cust-0011",
+   "items": [
+    "Desk Lamp x1",
+    "Smart Cable x1"
+   ],
+   "order_id": "ORD-2011",
+   "refund_eligible": false,
+   "status": "delivered",
+   "total_usd": 149.0
+  },
+  {
+   "customer_id": "cust-0012",
+   "items": [
+    "Blue Widget x1",
+    "Red Gadget x2"
+   ],
+   "order_id": "ORD-2012",
+   "refund_eligible": false,
+   "status": "cancelled",
+   "total_usd": 260.0
+  },
+  {
+   "customer_id": "cust-0001",
+   "items": [
+    "Red Gadget x2",
+    "Desk Lamp x1"
+   ],
+   "order_id": "ORD-2013",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 640.0
+  },
+  {
+   "customer_id": "cust-0002",
+   "items": [
+    "Smart Cable x1",
+    "Red Gadget x2"
+   ],
+   "order_id": "ORD-2014",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 75.0
+  },
+  {
+   "customer_id": "cust-0003",
+   "items": [
+    "Smart Cable x1",
+    "Wireless Charger x1"
+   ],
+   "order_id": "ORD-2015",
+   "refund_eligible": false,
+   "status": "in_transit",
+   "total_usd": 18.5
+  },
+  {
+   "customer_id": "cust-0004",
+   "items": [
+    "USB Hub x1",
+    "Smart Cable x1"
+   ],
+   "order_id": "ORD-2016",
+   "refund_eligible": false,
+   "status": "placed",
+   "total_usd": 42.0
+  },
+  {
+   "customer_id": "cust-0005",
+   "items": [
+    "Desk Lamp x1",
+    "Notebook x2"
+   ],
+   "order_id": "ORD-2017",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 89.99
+  },
+  {
+   "customer_id": "cust-0006",
+   "items": [
+    "Wireless Charger x1",
+    "Travel Bag x1"
+   ],
+   "order_id": "ORD-2018",
+   "refund_eligible": false,
+   "status": "cancelled",
+   "total_usd": 149.0
+  },
+  {
+   "customer_id": "cust-0007",
+   "items": [
+    "Notebook x2",
+    "Smart Cable x1"
+   ],
+   "order_id": "ORD-2019",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 260.0
+  },
+  {
+   "customer_id": "cust-0008",
+   "items": [
+    "Desk Lamp x1",
+    "Red Gadget x2"
+   ],
+   "order_id": "ORD-2020",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 640.0
+  },
+  {
+   "customer_id": "cust-0009",
+   "items": [
+    "Blue Widget x1",
+    "Notebook x2"
+   ],
+   "order_id": "ORD-2021",
+   "refund_eligible": false,
+   "status": "in_transit",
+   "total_usd": 75.0
+  },
+  {
+   "customer_id": "cust-0010",
+   "items": [
+    "Blue Widget x1",
+    "Smart Cable x1"
+   ],
+   "order_id": "ORD-2022",
+   "refund_eligible": false,
+   "status": "placed",
+   "total_usd": 18.5
+  },
+  {
+   "customer_id": "cust-0011",
+   "items": [
+    "Blue Widget x1",
+    "Smart Cable x1"
+   ],
+   "order_id": "ORD-2023",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 42.0
+  },
+  {
+   "customer_id": "cust-0012",
+   "items": [
+    "Travel Bag x1",
+    "Webcam x1"
+   ],
+   "order_id": "ORD-2024",
+   "refund_eligible": false,
+   "status": "cancelled",
+   "total_usd": 89.99
+  },
+  {
+   "customer_id": "cust-0001",
+   "items": [
+    "Red Gadget x2",
+    "Wireless Charger x1"
+   ],
+   "order_id": "ORD-2025",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 149.0
+  },
+  {
+   "customer_id": "cust-0002",
+   "items": [
+    "Notebook x2",
+    "Red Gadget x2"
+   ],
+   "order_id": "ORD-2026",
+   "refund_eligible": false,
+   "status": "delivered",
+   "total_usd": 260.0
+  },
+  {
+   "customer_id": "cust-0003",
+   "items": [
+    "Notebook x2",
+    "Mechanical Keyboard x1"
+   ],
+   "order_id": "ORD-2027",
+   "refund_eligible": false,
+   "status": "in_transit",
+   "total_usd": 640.0
+  },
+  {
+   "customer_id": "cust-0004",
+   "items": [
+    "Mechanical Keyboard x1",
+    "Webcam x1"
+   ],
+   "order_id": "ORD-2028",
+   "refund_eligible": false,
+   "status": "placed",
+   "total_usd": 75.0
+  },
+  {
+   "customer_id": "cust-0005",
+   "items": [
+    "Blue Widget x1",
+    "Red Gadget x2"
+   ],
+   "order_id": "ORD-2029",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 18.5
+  },
+  {
+   "customer_id": "cust-0006",
+   "items": [
+    "Notebook x2",
+    "USB Hub x1"
+   ],
+   "order_id": "ORD-2030",
+   "refund_eligible": false,
+   "status": "cancelled",
+   "total_usd": 42.0
+  },
+  {
+   "customer_id": "cust-0007",
+   "items": [
+    "Mechanical Keyboard x1",
+    "Phone Case x2"
+   ],
+   "order_id": "ORD-2031",
+   "refund_eligible": false,
+   "status": "delivered",
+   "total_usd": 89.99
+  },
+  {
+   "customer_id": "cust-0008",
+   "items": [
+    "Phone Case x2",
+    "Wireless Charger x1"
+   ],
+   "order_id": "ORD-2032",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 149.0
+  },
+  {
+   "customer_id": "cust-0009",
+   "items": [
+    "Mechanical Keyboard x1",
+    "USB Hub x1"
+   ],
+   "order_id": "ORD-2033",
+   "refund_eligible": false,
+   "status": "in_transit",
+   "total_usd": 260.0
+  },
+  {
+   "customer_id": "cust-0010",
+   "items": [
+    "Smart Cable x1",
+    "Webcam x1"
+   ],
+   "order_id": "ORD-2034",
+   "refund_eligible": false,
+   "status": "placed",
+   "total_usd": 640.0
+  },
+  {
+   "customer_id": "cust-0011",
+   "items": [
+    "Red Gadget x2",
+    "Phone Case x2"
+   ],
+   "order_id": "ORD-2035",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 75.0
+  },
+  {
+   "customer_id": "cust-0012",
+   "items": [
+    "Blue Widget x1",
+    "Notebook x2"
+   ],
+   "order_id": "ORD-2036",
+   "refund_eligible": false,
+   "status": "cancelled",
+   "total_usd": 18.5
+  },
+  {
+   "customer_id": "cust-0001",
+   "items": [
+    "Travel Bag x1",
+    "Phone Case x2"
+   ],
+   "order_id": "ORD-2037",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 42.0
+  },
+  {
+   "customer_id": "cust-0002",
+   "items": [
+    "Webcam x1",
+    "Smart Cable x1"
+   ],
+   "order_id": "ORD-2038",
+   "refund_eligible": true,
+   "status": "delivered",
+   "total_usd": 89.99
+  },
+  {
+   "customer_id": "cust-0003",
+   "items": [
+    "Mechanical Keyboard x1",
+    "Notebook x2"
+   ],
+   "order_id": "ORD-2039",
+   "refund_eligible": false,
+   "status": "in_transit",
+   "total_usd": 149.0
+  },
+  {
+   "customer_id": "cust-0004",
+   "items": [
+    "Red Gadget x2",
+    "Wireless Charger x1"
+   ],
+   "order_id": "ORD-2040",
+   "refund_eligible": false,
+   "status": "placed",
+   "total_usd": 260.0
+  },
+  {
+   "customer_id": "cust-0005",
+   "items": [
+    "Mechanical Keyboard x1",
+    "Red Gadget x2"
+   ],
+   "order_id": "ORD-2041",
+   "refund_eligible": false,
+   "status": "delivered",
+   "total_usd": 640.0
+  },
+  {
+   "customer_id": "cust-0006",
+   "items": [
+    "Travel Bag x1",
+    "USB Hub x1"
+   ],
+   "order_id": "ORD-2042",
+   "refund_eligible": false,
+   "status": "cancelled",
+   "total_usd": 75.0
+  }
+ ]
+}

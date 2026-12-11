@@ -1,0 +1,59 @@
+[
+ {
+  "type": "message_start",
+  "message": {
+   "id": "msg_fixture1",
+   "type": "message",
+   "role": "assistant",
+   "content": [],
+   "model": "claude-haiku-5-5",
+   "stop_reason": null,
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 62,
+    "output_tokens": 1
+   }
+  }
+ },
+ {
+  "type": "content_block_start",
+  "index": 0,
+  "content_block": {
+   "type": "thinking",
+   "thinking": ""
+  }
+ },
+ {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+   "type": "thinking_delta",
+   "thinking": "30 days; 5 days ago; inside window."
+  }
+ },
+ {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+   "type": "signature_delta",
+   "signature": "sig-fixture"
+  }
+ },
+ {
+  "type": "content_block_stop",
+  "index": 0
+ },
+ {
+  "type": "message_delta",
+  "delta": {
+   "stop_reason": "max_tokens",
+   "stop_sequence": null
+  },
+  "usage": {
+   "output_tokens": 5
+  }
+ },
+ {
+  "type": "message_stop"
+ }
+]

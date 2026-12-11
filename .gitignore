@@ -1,0 +1,20 @@
+# Python build artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets (never commit) — keep .env.example
+.env
+.env.local
+
+# OS
+.DS_Store
+
+# Note: synthetic-data/out/ sample files are intentionally committed as fixtures.

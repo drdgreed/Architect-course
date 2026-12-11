@@ -1,0 +1,14 @@
+# Secrets and local state. Copy .env.example to .env; never commit .env.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+__pycache__/
+*.pyc
+.pytest_cache/
+audit.jsonl
+*.torn
+checkpoints/
+memory.json

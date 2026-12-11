@@ -1,0 +1,37 @@
+# Starter CI gate. Copy to .github/workflows/eval-gate.yml in your repository.
+# This file cannot stop a merge by itself. Turn on branch protection and make the `gate` job a required status
+# check; until then a failing job is only a red mark. Action versions are by tag here as examples: UNVERIFIED.
+# Before you rely on this, pin each `uses:` to a full commit SHA that you looked up yourself.
+# The gates below are absolute (a minimum score, and every adversarial and edge item must pass). They do not
+# compare against an earlier run, because no baseline file is committed. To add that check, commit a results
+# JSON and pass --baseline PATH; a missing baseline file then fails the step.
+name: eval-gate
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: eval-gate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "pytest>=8,<9"
+      - name: Acceptance tests
+        run: LAB_DIR="$PWD" python -m pytest acceptance -q --tb=short
+      - name: Golden set regression gate
+        run: python -m coc_platform.evals --suite golden --min-score 0.90
+      - name: Held-out set gate
+        run: python -m coc_platform.evals --suite heldout --min-score 0.90
+      - name: Injection battery (every case must pass)
+        run: python -m coc_platform.evals --suite battery --min-score 1.0

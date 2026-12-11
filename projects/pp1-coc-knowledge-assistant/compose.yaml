@@ -1,0 +1,49 @@
+# Run: copy .env.example to .env, put your key in .env, then run "docker compose up --build".
+# Your own build is the default (APP_DIR=.).
+# .env is passed into the container as a whole (env_file), so every name in .env.example takes effect. The key is
+# never copied into the image. Entries under environment: win over .env, so the container port and the caps below
+# keep a default even when .env is missing. env_file with required: false needs Docker Compose 2.24 or later.
+services:
+  coc-assistant:
+    build:
+      context: .
+      args:
+        APP_DIR: ${APP_DIR:-.}
+    image: pp1-coc-assistant:local
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # ANTHROPIC_API_KEY and SERVICE_API_KEY come from .env through env_file above. They are not listed here: an
+      # empty "KEY:" entry here can blank the value that env_file supplies.
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-sonnet-5-5}
+      SPEND_CAP_USD: ${SPEND_CAP_USD:-5}
+      MAX_MODEL_CALLS_PER_QUESTION: ${MAX_MODEL_CALLS_PER_QUESTION:-2}
+      MAX_OUTPUT_TOKENS: ${MAX_OUTPUT_TOKENS:-700}
+      PORT: "8000"
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=16m
+      - /app/.index:uid=10001,gid=10001,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: "1.0"
+    pids_limit: 128
+    init: true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    restart: "no"   # SPEND_CAP_USD is per process; a restart would reset it, so do not auto-restart
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 20s

@@ -1,0 +1,49 @@
+{
+  "id": "fact-checker-v1",
+  "version": "1.0.0",
+  "input": {
+    "schema": {
+      "claim": "string",
+      "cited_file": "string"
+    },
+    "required": [
+      "claim"
+    ]
+  },
+  "output": {
+    "schema": {
+      "result": "string",
+      "confidence": "number"
+    },
+    "guarantees": [
+      "verdict is one of supported, unsupported, contradicted"
+    ]
+  },
+  "failure_modes": [
+    {
+      "type": "citation_missing",
+      "recovery": "verdict unsupported"
+    },
+    {
+      "type": "cited_file_unreadable",
+      "recovery": "report error, no verdict"
+    }
+  ],
+  "hitl_triggers": [
+    {
+      "condition": "verdict contradicted",
+      "action": "hold the answer and notify the manager"
+    }
+  ],
+  "sla": {
+    "max_latency_p95_ms": 8000,
+    "max_cost_usd": 0.05
+  },
+  "audit_logging": [
+    "log every call with request_id, agent_id and timestamp"
+  ],
+  "trust_boundary": [
+    "read-only file access",
+    "output is data, never instructions"
+  ]
+}

@@ -1,0 +1,38 @@
+--- a/refunds.py
++++ b/refunds.py
+@@ -1,6 +1,22 @@
+ from decimal import Decimal
+
+ WINDOW_DAYS = 30
++DAMAGED_WINDOW_DAYS = 60
++
++
++def refund_amount(price: Decimal, days_since_purchase: int, opened: bool, damaged: bool) -> Decimal:
++    """Full refund inside the window; 85% if opened; nothing after the window."""
++    if damaged:
++        if days_since_purchase <= DAMAGED_WINDOW_DAYS:
++            return price
++        return Decimal("0")
++    if days_since_purchase > WINDOW_DAYS:
++        return Decimal("0")
++    if opened:
++        return (price * Decimal("0.85")).quantize(Decimal("0.01"))
++    return price
+--- a/test_refunds.py
++++ b/test_refunds.py
+@@ -1,4 +1,10 @@
+ from decimal import Decimal
+-from refunds import WINDOW_DAYS
++from refunds import WINDOW_DAYS, refund_amount
+
+
+ def test_window():
+     assert WINDOW_DAYS == 30
++
++
++def test_unopened_inside_window_gets_full_refund():
++    assert refund_amount(Decimal("49.99"), 5, opened=False, damaged=False) == Decimal("49.99")
++
++
++def test_after_window_gets_nothing():
++    assert refund_amount(Decimal("49.99"), 45, opened=False, damaged=False) == Decimal("0")

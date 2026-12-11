@@ -1,0 +1,31 @@
+prompt_type,condition,run,response,stop_reason,output_tokens
+factual,free_text,1,"Yes, the refund should be approved.",end_turn,11
+factual,free_text,2,YES,end_turn,6
+factual,free_text,3,Yes. It is within the 30-day window.,end_turn,12
+factual,free_text,4,YES,end_turn,6
+factual,free_text,5,"Yes, approve it.",end_turn,8
+factual,constrained,1,YES,end_turn,6
+factual,constrained,2,YES,end_turn,6
+factual,constrained,3,YES,end_turn,6
+factual,constrained,4,YES,end_turn,6
+factual,constrained,5,YES,end_turn,6
+creative,free_text,1,"Blend your day, your way.",end_turn,10
+creative,free_text,2,"Smooth starts, every morning.",end_turn,9
+creative,free_text,3,Power through breakfast.,end_turn,8
+creative,free_text,4,Mix it up.,end_turn,8
+creative,free_text,5,From fruit to fuel in seconds.,end_turn,11
+creative,constrained,1,"Blend your day, your way.",end_turn,10
+creative,constrained,2,Smooth starts begin here.,end_turn,9
+creative,constrained,3,Power through breakfast.,end_turn,8
+creative,constrained,4,Mix it up.,end_turn,8
+creative,constrained,5,"Blend more, worry less.",end_turn,9
+ambiguous,free_text,1,It depends on the audience.,end_turn,10
+ambiguous,free_text,2,"Probably, if tested first.",end_turn,9
+ambiguous,free_text,3,Worth a pilot.,end_turn,8
+ambiguous,free_text,4,Unclear without usage data.,end_turn,9
+ambiguous,free_text,5,"It could help, or add clutter.",end_turn,11
+ambiguous,constrained,1,Worth a pilot.,end_turn,8
+ambiguous,constrained,2,Worth a pilot.,end_turn,8
+ambiguous,constrained,3,Depends on usage data.,end_turn,9
+ambiguous,constrained,4,Worth a pilot.,end_turn,8
+ambiguous,constrained,5,Needs testing first.,end_turn,8

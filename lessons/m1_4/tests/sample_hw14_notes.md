@@ -1,0 +1,1 @@
+SAMPLE ONLY, illustrative numbers. Context precision rose because the re-ranker pushed off-topic chunks out of the top five. Recall did not move, which fits: a re-ranker reorders what retrieval already returned and cannot add chunks that were never candidates. Faithfulness and relevancy stayed within the 0.03 limit, so the gate would pass this change.

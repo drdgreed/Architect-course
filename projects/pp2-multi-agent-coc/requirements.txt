@@ -1,0 +1,3 @@
+# Runtime dependency of the reference app. Everything else is the Python standard library.
+# Pin the exact version you tested (pip freeze) before deploying. Lower bound not verified.
+anthropic>=0.40

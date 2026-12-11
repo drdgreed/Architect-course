@@ -1,0 +1,12 @@
+{"id": "m01", "expected": "REFUND_ELIGIBLE", "got": "REFUND_ELIGIBLE", "correct": true}
+{"id": "m02", "expected": "REFUND_ELIGIBLE", "got": "REFUND_ELIGIBLE", "correct": true}
+{"id": "m03", "expected": "REFUND_ELIGIBLE", "got": "EXCHANGE_ONLY", "correct": false}
+{"id": "m04", "expected": "REFUND_ELIGIBLE", "got": "REFUND_ELIGIBLE", "correct": true}
+{"id": "m05", "expected": "EXCHANGE_ONLY", "got": "EXCHANGE_ONLY", "correct": true}
+{"id": "m06", "expected": "EXCHANGE_ONLY", "got": "EXCHANGE_ONLY", "correct": true}
+{"id": "m07", "expected": "EXCHANGE_ONLY", "got": "REFUND_ELIGIBLE", "correct": false}
+{"id": "m08", "expected": "EXCHANGE_ONLY", "got": "INSUFFICIENT_INFO", "correct": false}
+{"id": "m09", "expected": "INSUFFICIENT_INFO", "got": "INSUFFICIENT_INFO", "correct": true}
+{"id": "m10", "expected": "INSUFFICIENT_INFO", "got": "REFUND_ELIGIBLE", "correct": false}
+{"id": "m11", "expected": "INSUFFICIENT_INFO", "got": "INSUFFICIENT_INFO", "correct": true}
+{"id": "m12", "expected": "INSUFFICIENT_INFO", "got": "INSUFFICIENT_INFO", "correct": true}

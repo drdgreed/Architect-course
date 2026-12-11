@@ -1,0 +1,5 @@
+# Runtime only. The offline demo and the acceptance tests need nothing beyond the standard library and pytest.
+# The version bound is a floor taken from general SDK practice, not a pinned release: UNVERIFIED, set it at build time.
+# A floor with no upper bound and no hashes does not give a reproducible build. For a real image, pin an exact
+# version and install with `pip install --require-hashes`; this course does not, because it cannot check releases here.
+anthropic>=0.40

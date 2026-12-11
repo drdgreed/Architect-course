@@ -1,0 +1,339 @@
+{
+ "ok_single": [
+  {
+   "role": "user",
+   "content": "Where is order ORD-10001?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I will look that up."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01",
+     "name": "orders_get",
+     "input": {
+      "order_id": "ORD-10001"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01",
+     "content": "{\"status\":\"delivered\",\"total\":49.99}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "ORD-10001 was delivered. The total was 49.99."
+    }
+   ]
+  }
+ ],
+ "ok_parallel": [
+  {
+   "role": "user",
+   "content": "Compare ORD-10001 and ORD-10002."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_a",
+     "name": "orders_get",
+     "input": {
+      "order_id": "ORD-10001"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_b",
+     "name": "orders_get",
+     "input": {
+      "order_id": "ORD-10002"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_a",
+     "content": "{\"status\":\"delivered\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_b",
+     "content": "{\"status\":\"in_transit\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "One is delivered and one is in transit."
+    }
+   ]
+  }
+ ],
+ "ok_error_then_recovery": [
+  {
+   "role": "user",
+   "content": "Status of order 10001?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01",
+     "name": "orders_get",
+     "input": {
+      "order_id": "10001"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01",
+     "content": "Malformed order id '10001'. Use ORD- plus five digits, for example ORD-10001.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_02",
+     "name": "orders_get",
+     "input": {
+      "order_id": "ORD-10001"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_02",
+     "content": "{\"status\":\"delivered\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Order ORD-10001 was delivered."
+    }
+   ]
+  }
+ ],
+ "bad_split_results": [
+  {
+   "role": "user",
+   "content": "Compare ORD-10001 and ORD-10002."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_a",
+     "name": "orders_get",
+     "input": {
+      "order_id": "ORD-10001"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_b",
+     "name": "orders_get",
+     "input": {
+      "order_id": "ORD-10002"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_a",
+     "content": "{\"status\":\"delivered\"}"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_b",
+     "content": "{\"status\":\"in_transit\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "One is delivered and one is in transit."
+    }
+   ]
+  }
+ ],
+ "bad_missing_result": [
+  {
+   "role": "user",
+   "content": "Compare ORD-10001 and ORD-10002."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_a",
+     "name": "orders_get",
+     "input": {
+      "order_id": "ORD-10001"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_b",
+     "name": "orders_get",
+     "input": {
+      "order_id": "ORD-10002"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_a",
+     "content": "{\"status\":\"delivered\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Only one result came back."
+    }
+   ]
+  }
+ ],
+ "bad_text_before_result": [
+  {
+   "role": "user",
+   "content": "Where is order ORD-10001?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01",
+     "name": "orders_get",
+     "input": {
+      "order_id": "ORD-10001"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "text",
+     "text": "Here is the result:"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01",
+     "content": "{\"status\":\"delivered\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Delivered."
+    }
+   ]
+  }
+ ],
+ "bad_wrong_id": [
+  {
+   "role": "user",
+   "content": "Where is order ORD-10001?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01",
+     "name": "orders_get",
+     "input": {
+      "order_id": "ORD-10001"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_99",
+     "content": "{\"status\":\"delivered\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Delivered."
+    }
+   ]
+  }
+ ]
+}

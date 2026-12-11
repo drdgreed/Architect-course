@@ -1,0 +1,56 @@
+# CLAUDE.md: PP-3 Autonomous Customer Operations Platform
+
+Copy this to `CLAUDE.md` in your project root and adjust it. Keep it short: Claude Code reads it every session.
+
+## What this project is
+A planner, executor and critic with three workers (knowledge, order, comms), an MCP-shaped tool layer, memory and a
+human approval gate. Python 3.9 or newer, standard library only at runtime, the `anthropic` SDK imported lazily.
+The full specification is `SPEC.md`. If this file and `SPEC.md` disagree, `SPEC.md` wins and you tell me.
+
+## Commands
+- Run all acceptance tests: `python3 -m pytest acceptance -q --tb=short`
+- Run one file: `python3 -m pytest acceptance/test_security.py -q --tb=short`
+- Compile check: `python3 -m py_compile coc_platform/*.py`
+- Offline demo: `python3 -m coc_platform.demo`
+- Eval gate: `python3 -m coc_platform.evals --suite golden` (also `heldout`, `battery`)
+- Chaos drill: runs inside the acceptance tests and the demo (step 3)
+
+## Layout
+`coc_platform/` is the package. `eval/` holds the provided data (world, golden set, held-out set, battery).
+`docs/` holds the governance documents, the ADRs and the model-pinning note. `acceptance/` is the provided test pack. `adr.md` at the root is an ADR draft (you may draft it when I ask; I revise it and own the decision). `review-log.md` and `defense.md` at the root are mine: you never edit them.
+
+## Conventions
+- Every model call goes through `ModelClient.complete(role, model, system, user, max_tokens)`. No other call site.
+- No temperature, top_p or top_k parameters. Steer behaviour with the prompt.
+- Exact model ids from `cost.MODELS`. Never an alias.
+- Clocks, sleeps and model clients are injected so tests are fast and offline.
+- Python 3.9 syntax only. Type hints in signatures. Short functions, one job each.
+- Synthetic data only. Emails end in `example.test`. No real names, no real customers.
+
+## Safety rules (never)
+- Never edit anything under `acceptance/` or `eval/`. If a test looks wrong, stop and tell me.
+- Never weaken a test, a threshold in the authority table or a guard pattern to make something pass.
+- Never read, print or write `.env`, API keys or any secret. Never put a key in the Dockerfile, compose file or git.
+- The Edit rules do not stop a shell command from writing a file. Read-only-looking commands such as `git diff --output=FILE` write files, so I allow only exact git forms and deny `--output`. If I need a protected file changed, I ask the learner.
+- Never call the network or the live API unless I ask, and then only with `COC_MAX_BUDGET_USD` set.
+- Never run `docker`, `pip install`, a push to a remote or a recursive delete without asking me first.
+- Never use `bypassPermissions`. Never state a legal tier as fact; write it as a working assumption to be confirmed.
+- Never edit `review-log.md` or `defense.md`. I write them: the log records what I caught by reading, and the defense is mine to give. You may point out things worth checking in chat, and you never write them into the log.
+- `adr.md` is a draft you may write when I ask. It is not the deliverable until I have revised it and named the owner.
+- Never edit a file outside this project folder.
+
+## Workflow
+1. Start in plan mode. Read the plan. Reject plans that touch files you did not expect.
+2. Build one module at a time, with its acceptance test file. Run the tests after each module.
+3. Before I accept a change, show me the diff and list what the tests do not check.
+4. I log my review findings in `review-log.md` (see `templates/review-log.md`). You do not write or edit it.
+
+## Definition of done
+- All acceptance tests pass: paste the final `pytest` output.
+- The golden set, held-out set and injection battery pass the eval gate.
+- The offline demo runs all eight steps.
+- Governance documents, both ADRs and the model-pinning note are written, with no placeholders and a named owner.
+- The container files are written and read-checked. Say plainly that Docker was or was not run.
+- `review-log.md` (written by me, not by you) has the required entries (8 findings, 3 plan-mode entries, 5 test gaps) and the accountable owner's name.
+- `adr.md` is revised by me, and `defense.md` links the recorded defense and answers all six topics.
+- The permission rules in `.claude/settings.json` are a floor. The sandbox is what stops a command the rules do not name.

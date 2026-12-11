@@ -1,0 +1,158 @@
+{
+ "service": "coc-platform",
+ "mode": "active-passive",
+ "rto_minutes": 30,
+ "rpo_minutes": 5,
+ "regions": [
+  {
+   "id": "region-a",
+   "role": "primary",
+   "health_check": "HTTP GET /healthz every 10 s, 3 consecutive failures",
+   "spend_cap_usd_per_day": 50,
+   "model_pin": "claude-sonnet-5-5"
+  },
+  {
+   "id": "region-b",
+   "role": "standby",
+   "health_check": "HTTP GET /healthz every 10 s, 3 consecutive failures",
+   "spend_cap_usd_per_day": 50,
+   "model_pin": "claude-sonnet-5-5"
+  }
+ ],
+ "global_spend_cap_usd_per_day": 100,
+ "stores": [
+  {
+   "name": "checkpoints",
+   "data_class": "task_state",
+   "write_regions": [
+    "region-a"
+   ],
+   "read_regions": [
+    "region-b"
+   ],
+   "replication": "async",
+   "rpo_seconds": 30
+  },
+  {
+   "name": "effect_dedup",
+   "data_class": "task_state",
+   "write_regions": [
+    "region-a"
+   ],
+   "read_regions": [
+    "region-b"
+   ],
+   "replication": "sync",
+   "rpo_seconds": 0
+  },
+  {
+   "name": "audit_log",
+   "data_class": "audit",
+   "write_regions": [
+    "region-a"
+   ],
+   "read_regions": [
+    "region-b"
+   ],
+   "replication": "async",
+   "rpo_seconds": 60
+  }
+ ],
+ "idempotency": {
+  "effects_use_keys": true,
+  "dedup_store": "effect_dedup"
+ },
+ "failover": {
+  "trigger": "primary health check fails for 2 minutes, or the on-call lead declares a regional incident",
+  "detection_minutes": 2,
+  "approval_minutes": 1,
+  "approver_role": "on-call lead",
+  "steps": [
+   {
+    "id": "F1",
+    "kind": "verify",
+    "action": "Confirm the primary is down from two independent signals",
+    "owner_role": "on-call engineer",
+    "duration_minutes": 5,
+    "verify": "two health signals agree",
+    "rollback": "stand down and keep watching"
+   },
+   {
+    "id": "F2",
+    "kind": "fence",
+    "action": "Block writes from the old primary so two regions never write at once",
+    "owner_role": "on-call engineer",
+    "duration_minutes": 3,
+    "verify": "a test write from region-a is refused",
+    "rollback": "lift the block if the primary recovers before promotion"
+   },
+   {
+    "id": "F3",
+    "kind": "promote",
+    "action": "Promote the standby stores to accept writes",
+    "owner_role": "platform engineer",
+    "duration_minutes": 5,
+    "verify": "a test checkpoint save succeeds in region-b",
+    "rollback": "re-fence region-b and return to F1"
+   },
+   {
+    "id": "F4",
+    "kind": "redirect",
+    "action": "Send traffic to region-b",
+    "owner_role": "platform engineer",
+    "duration_minutes": 5,
+    "verify": "synthetic request returns from region-b",
+    "rollback": "point traffic back at region-a once it is fenced as primary again"
+   },
+   {
+    "id": "F5",
+    "kind": "resume_runs",
+    "action": "Resume every incomplete run from its last checkpoint using the idempotency keys",
+    "owner_role": "platform engineer",
+    "duration_minutes": 5,
+    "verify": "incomplete run list is empty",
+    "rollback": "pause the runner and escalate to the approver"
+   },
+   {
+    "id": "F6",
+    "kind": "verify",
+    "action": "Run the synthetic demo request set and compare costs and eval score",
+    "owner_role": "on-call engineer",
+    "duration_minutes": 3,
+    "verify": "demo set passes and spend is under the regional cap",
+    "rollback": "redirect back and open an incident review"
+   }
+  ]
+ },
+ "drills": [
+  {
+   "date": "2026-11-20",
+   "type": "tabletop",
+   "measured_rto_minutes": 24,
+   "result": "pass",
+   "findings": [
+    "F5 needed a named owner"
+   ]
+  }
+ ],
+ "secrets": {
+  "source": "secret manager reference, one key per region",
+  "per_region_keys": true
+ },
+ "data_residency": [
+  {
+   "data_class": "task_state",
+   "allowed_regions": [
+    "region-a",
+    "region-b"
+   ]
+  },
+  {
+   "data_class": "audit",
+   "allowed_regions": [
+    "region-a",
+    "region-b"
+   ]
+  }
+ ]
+}

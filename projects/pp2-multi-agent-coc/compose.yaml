@@ -1,0 +1,46 @@
+services:
+  coc:
+    build: .
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    init: true                # a real PID 1 that reaps child processes
+    mem_limit: 512m
+    cpus: "1.0"
+    pids_limit: 200
+    logging:                  # trace lines go to stdout; without a cap the log file grows without limit
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      # Passed through from your shell or an untracked .env file. Never written here.
+      - ANTHROPIC_API_KEY
+      - COC_APPROVER_TOKEN
+      # Caps. A request stops at whichever limit it reaches first.
+      - COC_MAX_TURNS=${COC_MAX_TURNS:-8}
+      - COC_MAX_BUDGET_USD=${COC_MAX_BUDGET_USD:-0.25}
+      - COC_PROCESS_BUDGET_USD=${COC_PROCESS_BUDGET_USD:-5.00}
+      - COC_REFUND_AUTO_LIMIT=${COC_REFUND_AUTO_LIMIT:-5.00}
+      # Models. Pin your own IDs in .env; compose reads .env for these defaults.
+      - COC_MODEL=${COC_MODEL:-claude-sonnet-5-5}
+      - COC_MODEL_SMALL=${COC_MODEL_SMALL:-claude-haiku-5-5}
+    volumes:
+      - coc_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.main", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: "no"
+
+volumes:
+  coc_data:

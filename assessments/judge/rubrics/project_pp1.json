@@ -1,0 +1,134 @@
+{
+  "name": "PP-1 project review",
+  "kind": "project",
+  "version": "0.2",
+  "description": "Scores a PP-1 submission (spec, CLAUDE.md, review log, ADR, test results) on the PP-1 README rubric dimensions.",
+  "pass_threshold": 0.7,
+  "criteria": [
+    {
+      "id": "pp1-grounding",
+      "name": "Grounding and citations",
+      "description": "Answers are grounded in retrieved sources with citations, and the assistant refuses when the sources do not support an answer. Evidence: spec change list, grounding tests and their results.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1667,
+      "artifacts": [
+        "spec",
+        "test_results",
+        "adr"
+      ],
+      "anchors": {
+        "low": "hallucinates policy; no citations (score 0 to 2)",
+        "mid": "cites sources; mostly faithful (score 3)",
+        "high": "every claim cited; refuses when unsupported (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp1-retrieval",
+      "name": "Retrieval quality",
+      "description": "Retrieval design beyond naive top-k, and whether the improvement was measured.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1667,
+      "artifacts": [
+        "spec",
+        "adr",
+        "test_results"
+      ],
+      "anchors": {
+        "low": "naive top-k only (score 0 to 2)",
+        "mid": "re-ranking added (score 3)",
+        "high": "hybrid, re-rank and query rewrite, measured (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp1-evaluation",
+      "name": "Evaluation",
+      "description": "An eval practice: golden set, metrics, thresholds, and a CI gate that fails the build on a faithfulness drop.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1667,
+      "artifacts": [
+        "spec",
+        "test_results",
+        "adr"
+      ],
+      "anchors": {
+        "low": "none (score 0 to 2)",
+        "mid": "RAGAS run once (score 3)",
+        "high": "RAGAS in CI gate with golden set and thresholds (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp1-reliability",
+      "name": "Reliability and validation",
+      "description": "Input and output validation, retry and repair, and degradation when a dependency fails.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1667,
+      "artifacts": [
+        "spec",
+        "test_results"
+      ],
+      "anchors": {
+        "low": "crashes on bad input (score 0 to 2)",
+        "mid": "validates output (score 3)",
+        "high": "typed output, retry and repair, graceful degradation (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp1-deployment",
+      "name": "Deployment and docs",
+      "description": "Deployment, documentation, the ADR, reproducibility and a stated spend cap. If the submission does not show the container was actually run, cap at 3.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1667,
+      "artifacts": [
+        "spec",
+        "adr",
+        "claude_md"
+      ],
+      "anchors": {
+        "low": "runs only locally, no docs (score 0 to 2)",
+        "mid": "containerized and deployed, thin README (score 3)",
+        "high": "container, README, ADR, reproducible environment and a stated spend cap (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp1-direction",
+      "name": "Direction and review (Claude Code)",
+      "description": "Whether the learner directed Claude Code and reviewed what it produced: a spec and tests, a plan-mode review, logged review findings with decisions, and a named accountable owner. The review log's finding count is computed by code and given to you as a fact.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1665,
+      "artifacts": [
+        "review_log",
+        "claude_md",
+        "spec"
+      ],
+      "anchors": {
+        "low": "no spec; generated output accepted unread (score 0 to 2)",
+        "mid": "spec and tests; diff skimmed (score 3)",
+        "high": "spec, plan-mode review, at least 3 logged review findings, accountable owner named (score 4 to 5)"
+      },
+      "cap_if": {
+        "fact": "review_findings",
+        "lt": 3,
+        "cap": 2
+      }
+    }
+  ],
+  "notes": "Dimensions and bands taken from projects/*/README.md rubric tables. A person grades the 4 to 5 band; this review is advisory. PP-1 rows are equal weight (rubrics-self-assessment.md; the spec gives no weights)."
+}

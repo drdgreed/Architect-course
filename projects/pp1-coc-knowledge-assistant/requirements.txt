@@ -1,0 +1,4 @@
+# Runtime. Lower bounds only. Pin exact versions in your lock file (versions not checked against PyPI here: UNVERIFIED).
+anthropic>=0.40
+fastapi>=0.110
+uvicorn>=0.29

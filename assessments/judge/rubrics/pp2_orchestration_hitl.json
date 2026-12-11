@@ -1,0 +1,78 @@
+{
+  "name": "PP-2 Orchestration & HITL",
+  "kind": "transcript",
+  "version": "0.2",
+  "description": "Evaluates the multi-agent Customer Operations Copilot (PP-2) for orchestration design quality, topology justification, human-in-the-loop implementation, interoperability, memory correctness, and comparative framework judgment. Maps to MLO-2, MLO-3, MLO-4, MLO-12.",
+  "pass_threshold": 0.7,
+  "criteria": [
+    {
+      "id": "pp2-orchestration",
+      "name": "Orchestration Design & Contracts",
+      "description": "At least 3 specialized agents/roles exist with explicit orchestration contracts covering: input/output schemas, failure modes, HITL triggers, latency/cost SLA, and audit logging. Roles are clear and non-overlapping.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1667
+    },
+    {
+      "id": "pp2-topology",
+      "name": "Topology Justification",
+      "description": "The ADR weighs at least 2 alternative topologies (e.g., manager vs decentralized handoff) against cost, latency, and failure-mode criteria. The chosen topology is defended with evidence.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1667
+    },
+    {
+      "id": "pp2-hitl",
+      "name": "HITL & Safe Write Governance",
+      "description": "Write actions (e.g., issue refund, cancel order) require human approval with configurable confidence thresholds. Approvals are logged immutably. The agent does not bypass HITL on retries.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1667
+    },
+    {
+      "id": "pp2-mcp",
+      "name": "MCP Interoperability",
+      "description": "PP-1 RAG is exposed as a tool via an MCP server. The MCP server exposes tools and/or resources with clean schemas. The agent client consumes the MCP server without bespoke glue code.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1667
+    },
+    {
+      "id": "pp2-memory",
+      "name": "Memory Architecture",
+      "description": "Long-term customer history memory persists across sessions with explicit read/write/forget semantics and a context-budget cap. The memory store is typed and validated.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1667
+    },
+    {
+      "id": "pp2-comparative",
+      "name": "Comparative Framework Judgment",
+      "description": "At least one sub-capability is implemented in two frameworks. A written trade-off comparison covers control, abstraction level, debuggability, and ecosystem fit.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1665
+    }
+  ],
+  "scoring_guide": {
+    "5": "Production-grade: fully implemented, well-tested, evidence shown.",
+    "4": "Strong: core requirement met, one minor gap.",
+    "3": "Competent: requirement met but incompletely or without depth.",
+    "2": "Partial: requirement partially addressed.",
+    "1": "Attempted: effort evident but requirement not met.",
+    "0": "Missing or fundamentally wrong."
+  },
+  "notes": "Transcript rubric: scores only the project-rubric rows a transcript can evidence (not deployment, docs or direction/review, which need the project artifacts). Weights are the spec/README weights for those rows, renormalised (PP-1 and PP-2 rows are equal in the spec). Use project_*.json for a full submission."
+}

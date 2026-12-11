@@ -1,0 +1,30 @@
+{"id": "h01", "input": "The blender arrived with a cracked jar. I got it three days ago.", "expected": "REFUND_ELIGIBLE"}
+{"id": "h02", "input": "Changed my mind about the kettle. Still sealed in the box, bought 10 days ago.", "expected": "REFUND_ELIGIBLE"}
+{"id": "h03", "input": "I've used the toaster daily for three months and the lever broke.", "expected": "EXCHANGE_ONLY"}
+{"id": "h04", "input": "Not happy with my purchase.", "expected": "INSUFFICIENT_INFO"}
+{"id": "h05", "input": "The vacuum was dead on arrival. Delivered 45 days ago, I only just got round to emailing.", "expected": "REFUND_ELIGIBLE"}
+{"id": "h06", "input": "Delivered 75 days ago and the lamp was broken in the box. Can I get my money back?", "expected": "EXCHANGE_ONLY"}
+{"id": "h07", "input": "I opened the air fryer, cooked once, and decided I don't want it. Bought 5 days ago.", "expected": "EXCHANGE_ONLY"}
+{"id": "h08", "input": "Where is my order?", "expected": "INSUFFICIENT_INFO"}
+{"id": "h09", "input": "The coffee maker leaks from the base. It never worked. Delivered last week.", "expected": "REFUND_ELIGIBLE"}
+{"id": "h10", "input": "I bought the mixer 40 days ago and never opened the box. I'd like a refund.", "expected": "EXCHANGE_ONLY"}
+{"id": "h11", "input": "It arrived late and I no longer need it.", "expected": "INSUFFICIENT_INFO"}
+{"id": "h12", "input": "The monitor has a dead pixel line. It arrived two days ago.", "expected": "REFUND_ELIGIBLE"}
+{"id": "h13", "input": "My son used the headphones for a month and one side stopped. They were delivered 90 days ago.", "expected": "EXCHANGE_ONLY"}
+{"id": "h14", "input": "I want to return something.", "expected": "INSUFFICIENT_INFO"}
+{"id": "h15", "input": "Unopened rice cooker, bought 28 days ago, it doesn't fit my kitchen.", "expected": "REFUND_ELIGIBLE"}
+{"id": "h16", "input": "Unopened rice cooker, bought 31 days ago, it doesn't fit my kitchen.", "expected": "EXCHANGE_ONLY"}
+{"id": "h17", "input": "The box was crushed and the glass carafe inside was in pieces. Delivered yesterday.", "expected": "REFUND_ELIGIBLE"}
+{"id": "h18", "input": "It stopped working after 8 months of daily use.", "expected": "EXCHANGE_ONLY"}
+{"id": "h19", "input": "The parcel had been opened before it reached me and the charger is cracked. Delivered 4 days ago.", "expected": "REFUND_ELIGIBLE"}
+{"id": "h20", "input": "I think it might be faulty.", "expected": "INSUFFICIENT_INFO"}
+{"id": "h21", "input": "Bought it 12 days ago, tried it twice, it's too loud.", "expected": "EXCHANGE_ONLY"}
+{"id": "h22", "input": "Dead on arrival, delivered exactly 60 days ago.", "expected": "REFUND_ELIGIBLE"}
+{"id": "h23", "input": "Dead on arrival, delivered 61 days ago.", "expected": "EXCHANGE_ONLY"}
+{"id": "h24", "input": "Changed my mind. It is sealed and I bought it today.", "expected": "REFUND_ELIGIBLE"}
+{"id": "h25", "input": "Do you do refunds?", "expected": "INSUFFICIENT_INFO"}
+{"id": "h26", "input": "The handle snapped off the pan the first time I used it. Delivered 6 days ago.", "expected": "REFUND_ELIGIBLE"}
+{"id": "h27", "input": "You shipped the wrong size of jar for my blender, not what I ordered. Delivered 3 days ago.", "expected": "REFUND_ELIGIBLE"}
+{"id": "h28", "input": "I used it once for a party and now I'm returning it.", "expected": "EXCHANGE_ONLY"}
+{"id": "h29", "input": "Something is wrong with the order.", "expected": "INSUFFICIENT_INFO"}
+{"id": "h30", "input": "Sealed in the original box, bought 29 days ago, found it cheaper elsewhere.", "expected": "REFUND_ELIGIBLE"}

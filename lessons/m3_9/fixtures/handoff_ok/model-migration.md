@@ -1,0 +1,2 @@
+# Model migration plan
+Check the vendor deprecations page monthly. Current model retirement: not sooner than 2027-09-28 (tentative; verify on the page). Migration starts when the vendor marks the model deprecated or 120 days before the tentative date (the team's own lead time, not a vendor commitment). A candidate is tested per slice on the fixed reviewed set; adopt only if no slice drops by more than 2 points. Owner: Head of Platform.

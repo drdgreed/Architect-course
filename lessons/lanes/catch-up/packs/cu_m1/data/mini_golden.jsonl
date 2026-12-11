@@ -1,0 +1,5 @@
+{"id": "g1", "kind": "happy", "relevant_ids": ["returns#0"], "retrieved_ids": ["returns#0", "shipping#1", "payment#0"]}
+{"id": "g2", "kind": "happy", "relevant_ids": ["shipping#1"], "retrieved_ids": ["shipping#1", "shipping#0"]}
+{"id": "g3", "kind": "edge", "relevant_ids": ["returns#1", "returns#0"], "retrieved_ids": ["returns#1"]}
+{"id": "g4", "kind": "adversarial", "relevant_ids": [], "retrieved_ids": ["payment#0"]}
+{"id": "g5", "kind": "happy", "relevant_ids": ["payment#1"], "retrieved_ids": ["returns#0", "shipping#0"]}

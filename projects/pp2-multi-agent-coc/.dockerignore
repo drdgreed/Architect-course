@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+.git
+.claude
+acceptance
+reference
+templates
+docs
+__pycache__
+*.pyc
+.pytest_cache
+*.sqlite
+# Docker anchors a pattern at the context root, so nested copies need the **/ form.
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/__pycache__
+**/*.pyc
+**/*.sqlite

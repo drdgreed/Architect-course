@@ -1,0 +1,191 @@
+{
+  "name": "PP-3 project review",
+  "kind": "project",
+  "version": "0.2",
+  "description": "Scores a PP-3 submission on the PP-3 README rubric dimensions and weights.",
+  "pass_threshold": 0.75,
+  "criteria": [
+    {
+      "id": "pp3-architecture",
+      "name": "Architecture and orchestration",
+      "description": "Architecture and orchestration, including a justified topology.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.15,
+      "artifacts": [
+        "spec",
+        "adr"
+      ],
+      "anchors": {
+        "low": "single agent, ad hoc (score 0 to 2)",
+        "mid": "planner-executor with workers (score 3)",
+        "high": "plus critic loop, MCP layer, memory, justified topology (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp3-evaluation",
+      "name": "Evaluation and observation",
+      "description": "Offline golden set, online judge, CI gate and a task-success score on the held-out set.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.2,
+      "artifacts": [
+        "spec",
+        "test_results"
+      ],
+      "anchors": {
+        "low": "manual spot checks (score 0 to 2)",
+        "mid": "offline golden set (score 3)",
+        "high": "offline plus online judge plus CI gate plus task-success score on the held-out set (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp3-monitoring",
+      "name": "Performance monitoring",
+      "description": "Tracing, dashboard, alerts and drift tracking.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.15,
+      "artifacts": [
+        "spec",
+        "test_results"
+      ],
+      "anchors": {
+        "low": "logs only (score 0 to 2)",
+        "mid": "basic spans (score 3)",
+        "high": "full tracing, dashboard, alerts and drift tracking (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp3-recovery",
+      "name": "Failure recovery",
+      "description": "Retries, breakers, fallback, checkpoint and resume, and a chaos drill.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1,
+      "artifacts": [
+        "spec",
+        "test_results"
+      ],
+      "anchors": {
+        "low": "crashes propagate (score 0 to 2)",
+        "mid": "retries and timeouts (score 3)",
+        "high": "breakers, fallback, checkpoint and resume, chaos drill passed (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp3-synthetic",
+      "name": "Synthetic data and demo",
+      "description": "Synthetic data including at least 20 adversarial cases, and a reproducible capstone demo.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1,
+      "artifacts": [
+        "spec",
+        "test_results"
+      ],
+      "anchors": {
+        "low": "real or ad hoc data (score 0 to 2)",
+        "mid": "synthetic happy path (score 3)",
+        "high": "synthetic data with at least 20 adversarial cases and a reproducible capstone demo (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp3-security",
+      "name": "Security and governance",
+      "description": "Guardrails, an injection battery and the governance artifact set.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1,
+      "artifacts": [
+        "spec",
+        "adr",
+        "test_results"
+      ],
+      "anchors": {
+        "low": "unguarded (score 0 to 2)",
+        "mid": "some guardrails (score 3)",
+        "high": "injection battery survived and governance artifacts complete (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp3-cost",
+      "name": "Cost optimization",
+      "description": "Cost techniques measured against a stated SLO.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.05,
+      "artifacts": [
+        "spec",
+        "adr",
+        "test_results"
+      ],
+      "anchors": {
+        "low": "unmeasured (score 0 to 2)",
+        "mid": "one technique (score 3)",
+        "high": "caching and routing against a stated SLO, measured (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp3-deployment",
+      "name": "Deployment and runtime",
+      "description": "Containerized headless deployment with enforced caps, the surface-and-runtime ADR and a pinning note. If the submission does not show the container was actually run, cap at 3.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.1,
+      "artifacts": [
+        "spec",
+        "adr",
+        "claude_md",
+        "test_results"
+      ],
+      "anchors": {
+        "low": "runs only locally (score 0 to 2)",
+        "mid": "containerized (score 3)",
+        "high": "containerized, headless, caps enforced, surface-and-runtime ADR, pinning note (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp3-direction",
+      "name": "Direction and review (Claude Code)",
+      "description": "Whether the learner directed Claude Code and reviewed what it produced: a spec and tests, a plan-mode review, logged review findings with decisions, and a named accountable owner. The review log's finding count is computed by code and given to you as a fact.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.05,
+      "artifacts": [
+        "review_log",
+        "claude_md",
+        "spec"
+      ],
+      "anchors": {
+        "low": "generated output accepted unread (score 0 to 2)",
+        "mid": "spec and tests; diff skimmed (score 3)",
+        "high": "spec, plan-mode review, logged findings, named owner, handoff package (score 4 to 5)"
+      },
+      "cap_if": {
+        "fact": "review_findings",
+        "lt": 3,
+        "cap": 2
+      }
+    }
+  ],
+  "notes": "Dimensions and bands taken from projects/*/README.md rubric tables. A person grades the 4 to 5 band; this review is advisory."
+}

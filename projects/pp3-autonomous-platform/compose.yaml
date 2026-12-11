@@ -1,0 +1,52 @@
+services:
+  coc-platform:
+    build: .
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=100m
+    mem_limit: 1g
+    pids_limit: 200
+    cpus: "1.0"
+    init: true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    environment:
+      # Secrets reach the container by name only. Export the key in your shell. Never write a value here.
+      - ANTHROPIC_API_KEY
+      # Optional one-off task: TASK_PROMPT text for TASK_CUSTOMER (default cust-0001 in the code).
+      - TASK_PROMPT
+      - TASK_CUSTOMER
+      # Every other setting is NAME=${NAME:-default}. Compose reads .env (next to this file) and your shell
+      # to fill the defaults, so a value in .env or an export reaches the container and nothing secret is
+      # committed. A literal value here would silently ignore .env.
+      # Offline stand-in model unless you set COC_OFFLINE=0 for a live run (see the README).
+      - COC_OFFLINE=${COC_OFFLINE:-1}
+      - TASK_FILE=${TASK_FILE:-/data/sample.jsonl}
+      # Caps. COC_MAX_TURNS is tasks per run; COC_MAX_BUDGET_USD is the platform-wide spend cap.
+      - COC_MAX_TURNS=${COC_MAX_TURNS:-20}
+      - COC_MAX_BUDGET_USD=${COC_MAX_BUDGET_USD:-0.50}
+      # Ledgers, checkpoints and memory live on a named volume, so the audit chain survives the container.
+      - COC_WORKDIR=${COC_WORKDIR:-/var/lib/coc}
+    restart: "no"
+    volumes:
+      - ./tasks:/data:ro
+      - coc_data:/var/lib/coc
+    networks:
+      - agent_net
+
+volumes:
+  coc_data:
+
+networks:
+  agent_net:
+    # No outbound route. For live runs (COC_OFFLINE=0) put an egress proxy on this network that allows only
+    # the Anthropic API host, and record that choice in your surface-and-runtime ADR.
+    internal: true

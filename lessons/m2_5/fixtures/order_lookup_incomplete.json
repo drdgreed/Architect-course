@@ -1,0 +1,9 @@
+{
+  "id": "order-lookup-agent-v1",
+  "input": {"schema": {"order_id": "string", "customer_id": "string"}, "required": ["order_id"]},
+  "output": {"schema": {"status": "string", "amount": "number"},
+             "guarantees": ["status is always set"]},
+  "sla": {"max_latency_p95_ms": 2000, "max_cost_usd": 0.02},
+  "audit_logging": ["log every lookup with order_id and timestamp"],
+  "trust_boundary": ["read-only access to the order table"]
+}

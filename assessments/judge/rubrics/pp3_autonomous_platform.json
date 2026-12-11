@@ -1,0 +1,88 @@
+{
+  "name": "PP-3 Autonomous Platform (Full Capstone)",
+  "kind": "transcript",
+  "version": "0.2",
+  "description": "Evaluates the complete autonomous Customer Operations Platform (PP-3) across all seven production dimensions. Pass threshold 75% (Distinction 90%). Maps to MLO-5 through MLO-11.",
+  "pass_threshold": 0.75,
+  "criteria": [
+    {
+      "id": "pp3-architecture",
+      "name": "Architecture & Orchestration",
+      "description": "Planner-executor-critic loop with >=3 specialized workers, MCP tool layer, episodic/semantic/procedural memory, and HITL gate. Topology is justified in an ADR that weighs alternatives on cost, latency, and risk.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.18
+    },
+    {
+      "id": "pp3-eval",
+      "name": "Evaluation & Observation",
+      "description": "Offline golden set (>=50 items including synthetic edge cases), online LLM-as-judge (MP-6 rig) scoring live transcripts, regression eval gating CI/deployment, and a published task-success benchmark score. Evidence of trace-based debugging.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.23
+    },
+    {
+      "id": "pp3-monitoring",
+      "name": "Performance Monitoring",
+      "description": "OpenTelemetry spans on every LLM call, tool call, and agent handoff with token/cost/latency attributes. Live dashboard showing cost-per-request, p50/p95 latency, error rate, escalation rate, and eval-score drift. At least 2 configured alerts.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.17
+    },
+    {
+      "id": "pp3-recovery",
+      "name": "Failure Recovery",
+      "description": "Failure-mode taxonomy documented. Retries with backoff, circuit breakers, timeouts, fallback model/tool, and checkpointing/durable execution (agent resumes after a kill). Human escalation path exists. Chaos drill passed.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.12
+    },
+    {
+      "id": "pp3-synthetic-data",
+      "name": "Synthetic Data & Demo",
+      "description": "Generator producing synthetic customers/orders/tickets including >=20 adversarial edge cases. Demo runs entirely on synthetic data (no real PII). Load generator for stress testing exists. Demo is scripted and reproducible.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.12
+    },
+    {
+      "id": "pp3-security",
+      "name": "Security & Governance",
+      "description": "OWASP LLM Top 10 defenses implemented. System survives an indirect-injection battery (documented test results). Governance artifacts complete: authority table, audit log, risk register, EU AI Act tier classification.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.12
+    },
+    {
+      "id": "pp3-cost",
+      "name": "Cost Optimization",
+      "description": "At least prompt caching and model routing are applied. Cost and latency measured before and after each optimization against a stated SLO. Trade-off between quality, cost, and latency is explicitly quantified.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.06
+    }
+  ],
+  "scoring_guide": {
+    "5": "Production-grade: fully implemented with evidence, measurably correct, would pass a staff-engineer code review.",
+    "4": "Strong: requirement met with one acknowledged gap or minor limitation.",
+    "3": "Competent: core requirement satisfied but incompletely or without measurement evidence.",
+    "2": "Partial: requirement attempted but significantly incomplete or incorrect.",
+    "1": "Attempted: some effort but requirement not met.",
+    "0": "Missing or fundamentally wrong."
+  },
+  "notes": "Transcript rubric: scores only the project-rubric rows a transcript can evidence (not deployment, docs or direction/review, which need the project artifacts). Weights are the spec/README weights for those rows, renormalised (PP-1 and PP-2 rows are equal in the spec). Use project_*.json for a full submission."
+}

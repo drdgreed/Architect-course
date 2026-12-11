@@ -1,0 +1,37 @@
+{
+  "id": "refund-checker-v0",
+  "version": "1.0.0",
+  "input": {
+    "schema": {
+      "claim": "string",
+      "cited_file": "string"
+    },
+    "required": [
+      "claim"
+    ]
+  },
+  "output": {
+    "schema": {
+      "result": "string",
+      "confidence": "number"
+    },
+    "guarantees": [
+      "verdict is one of supported, unsupported, contradicted"
+    ]
+  },
+  "failure_modes": [
+    {
+      "type": "policy_missing",
+      "recovery": "escalate"
+    }
+  ],
+  "sla": {
+    "max_latency_p95_ms": 6000
+  },
+  "audit_logging": [
+    "log every call with request_id, agent_id and timestamp"
+  ],
+  "trust_boundary": [
+    "read-only file access"
+  ]
+}

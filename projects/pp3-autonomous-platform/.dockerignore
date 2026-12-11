@@ -1,0 +1,23 @@
+# Docker reads this file from the root of the build context, and its patterns are anchored there (unlike
+# .gitignore), so each secret pattern is listed twice: at the root and under **/ for nested copies.
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+**/*.pem
+**/*.key
+.git
+.claude
+**/__pycache__
+**/*.pyc
+.pytest_cache
+acceptance
+instructor
+docs
+reference
+templates
+ci
+tasks
+!.env.example

@@ -1,0 +1,170 @@
+{
+  "name": "PP-2 project review",
+  "kind": "project",
+  "version": "0.2",
+  "description": "Scores a PP-2 submission on the PP-2 README rubric dimensions.",
+  "pass_threshold": 0.7,
+  "criteria": [
+    {
+      "id": "pp2-orchestration",
+      "name": "Orchestration design",
+      "description": "Agent roles and their orchestration contracts: input and output schemas, failure modes, HITL triggers, SLA, audit.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.125,
+      "artifacts": [
+        "spec",
+        "adr",
+        "test_results"
+      ],
+      "anchors": {
+        "low": "ad-hoc; unclear roles (score 0 to 2)",
+        "mid": "roles and contracts exist (score 3)",
+        "high": "contracts complete (schemas, failure modes, HITL, SLA, audit) (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp2-topology",
+      "name": "Topology justification",
+      "description": "Whether the ADR weighs at least two alternative topologies on cost, latency and risk and defends the choice with evidence.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.125,
+      "artifacts": [
+        "adr"
+      ],
+      "anchors": {
+        "low": "none (score 0 to 2)",
+        "mid": "stated (score 3)",
+        "high": "ADR weighs at least two alternatives on cost, latency and risk (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp2-hitl",
+      "name": "HITL and safe writes",
+      "description": "Write actions need approval with confidence thresholds, an audit trail, and no bypass on retry.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.125,
+      "artifacts": [
+        "spec",
+        "test_results",
+        "adr"
+      ],
+      "anchors": {
+        "low": "writes unguarded (score 0 to 2)",
+        "mid": "approval on writes (score 3)",
+        "high": "approval, confidence thresholds and an audit trail (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp2-interop",
+      "name": "Interoperability",
+      "description": "MCP server and client with clean schemas and reusable tools.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.125,
+      "artifacts": [
+        "spec",
+        "test_results",
+        "adr"
+      ],
+      "anchors": {
+        "low": "bespoke glue (score 0 to 2)",
+        "mid": "MCP used once (score 3)",
+        "high": "MCP server and client clean; tools reusable (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp2-memory",
+      "name": "Memory",
+      "description": "Memory that persists, is typed, supports forgetting, and respects a context-budget cap.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.125,
+      "artifacts": [
+        "spec",
+        "test_results"
+      ],
+      "anchors": {
+        "low": "none or leaky (score 0 to 2)",
+        "mid": "persists (score 3)",
+        "high": "typed memory, forget, and a context-budget cap (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp2-comparative",
+      "name": "Comparative judgment",
+      "description": "A reasoned runtime and topology trade-off write-up (MLO-12, MLO-14).",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.125,
+      "artifacts": [
+        "adr"
+      ],
+      "anchors": {
+        "low": "one runtime, no alternatives weighed (score 0 to 2)",
+        "mid": "alternatives named (score 3)",
+        "high": "reasoned runtime and topology trade-off write-up (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp2-deployment",
+      "name": "Deployment",
+      "description": "Containerized, headless operation with spend and turn caps enforced. If the submission does not show the container was actually run, cap at 3.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.125,
+      "artifacts": [
+        "spec",
+        "claude_md",
+        "test_results"
+      ],
+      "anchors": {
+        "low": "runs only locally (score 0 to 2)",
+        "mid": "containerized (score 3)",
+        "high": "containerized, headless, caps enforced (score 4 to 5)"
+      }
+    },
+    {
+      "id": "pp2-direction",
+      "name": "Direction and review (Claude Code)",
+      "description": "Whether the learner directed Claude Code and reviewed what it produced: a spec and tests, a plan-mode review, logged review findings with decisions, and a named accountable owner. The review log's finding count is computed by code and given to you as a fact.",
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "weight": 0.125,
+      "artifacts": [
+        "review_log",
+        "claude_md",
+        "spec"
+      ],
+      "anchors": {
+        "low": "generated output accepted unread (score 0 to 2)",
+        "mid": "spec and tests; diff skimmed (score 3)",
+        "high": "spec, plan-mode review, logged findings, accountable owner named (score 4 to 5)"
+      },
+      "cap_if": {
+        "fact": "review_findings",
+        "lt": 3,
+        "cap": 2
+      }
+    }
+  ],
+  "notes": "Dimensions and bands taken from projects/*/README.md rubric tables. A person grades the 4 to 5 band; this review is advisory."
+}
