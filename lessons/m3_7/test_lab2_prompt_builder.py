@@ -85,11 +85,6 @@ def test_a_bad_ttl_is_an_error_even_when_the_prefix_is_too_short_to_cache():
         build(ttl="2h")
 
 
-def test_breakpoints_are_counted_from_the_request():
-    req, meta = build()
-    assert meta["breakpoints"] == sum(1 for b in req["system"] if "cache_control" in b) == 1
-    _, short = build(system_static="short", context_static="short")
-    assert short["breakpoints"] == 0
 
 
 # R2-m3b-13

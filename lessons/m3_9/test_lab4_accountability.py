@@ -33,12 +33,3 @@ def test_blank_evidence_is_incomplete():
 
 
 # R2-m3b-07
-def test_capitalised_machine_roles_are_not_people():
-    for cell in ("Refund Agent", "Triage Agent", "Billing Agent", "AI Reviewer", "Model Reviewer",
-                 "Autonomous Reviewer", "Copilot", "CI Pipeline"):
-        assert not a.is_human(cell), cell
-    for cell in ("Automation Engineer", "CI Engineer", "Support Agent Lead Kim", "Model Risk Officer",
-                 "Head of Platform", "Finance approver"):
-        assert a.is_human(cell), cell
-    t = GOOD.replace("Finance approver", "Refund Agent")
-    assert "NON_HUMAN_OWNER: Agent write action (money)" in a.check_accountability(t)

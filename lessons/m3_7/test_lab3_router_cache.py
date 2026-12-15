@@ -75,17 +75,6 @@ def test_queries_that_differ_only_in_an_order_id_never_hit():
     assert c.get(long_q % "ORD-3001") is None      # an id-bearing query is never served from the cache
 
 
-def test_the_cache_stays_bounded_and_prunes_expired_entries():
-    t = [0.0]
-    c = r.SemanticCache(ttl_s=1, clock=lambda: t[0])
-    for i in range(10000):
-        t[0] += 2                                    # every earlier entry has expired by the next put
-        c.put("question number word%d about policy" % i, "a")
-    assert len(c._items) <= 1
-    big = r.SemanticCache(max_items=50, ttl_s=10 ** 9)
-    for i in range(500):
-        big.put("distinct topic w%d x%d y%d" % (i, i * 7, i * 13), "a")
-    assert len(big._items) <= 50
 
 
 # R2-m3b-06

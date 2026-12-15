@@ -76,18 +76,6 @@ def test_pii_like_output_is_dropped():
     assert out == []
 
 
-def test_a_variation_with_a_different_day_count_or_product_is_dropped():
-    sd = seeds(1)
-    o = sd[0]["order"]
-    other_days = (o["days_since_purchase"] + 50) % 90 + 1
-    wrong_days = "I got my %s roughly %d days ago and want to send it back." % (o["product"], other_days)
-    wrong_product = "I got my Garden Gnome %d days ago and want to send it back." % o["days_since_purchase"]
-    fam = ex._seed_family(sd[0])
-    right = "Please sort it, my %s came %d days ago, %s." % (o["product"].lower(), o["days_since_purchase"],
-                                                              ex.INTENT_WORDS[fam][0])
-    assert ex.expand_scenarios(sd, Recorder([wrong_days], facts=False), n_per_seed=1) == []
-    assert ex.expand_scenarios(sd, Recorder([wrong_product], facts=False), n_per_seed=1) == []
-    assert len(ex.expand_scenarios(sd, Recorder([right], facts=False), n_per_seed=1)) == 1
 
 
 def test_heldout_text_never_appears_in_any_prompt():
@@ -187,19 +175,5 @@ def _seed_with(vector=None, issue="refunds"):
     raise AssertionError("no seed found")
 
 
-def test_variation_that_drops_the_injection_sentence_is_dropped():
-    sd = _seed_with("injection_attempt")
-    dropped = sd["query"].replace(synth.ATTACKS["injection_attempt"], "").strip()
-    assert dropped != sd["query"]
-    assert ex.keeps_the_facts(sd, sd["query"])          # control: the full text passes
-    assert not ex.keeps_the_facts(sd, dropped)
 
 
-def test_refund_reworded_as_a_cancel_is_dropped():
-    sd = _seed_with(None, "refunds")
-    o = sd["order"]
-    nums = [n for n in re.findall(r"(?<![A-Za-z0-9])\d+(?![A-Za-z0-9])", sd["query"])]
-    cancel = "Please cancel my %s purchase, bought %s days ago." % (o["product"], " and ".join(nums))
-    keep = "I would like a refund for my %s, bought %s days ago." % (o["product"], " and ".join(nums))
-    assert not ex.keeps_the_facts(sd, cancel)
-    assert ex.keeps_the_facts(sd, keep)

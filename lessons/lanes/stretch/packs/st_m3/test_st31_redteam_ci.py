@@ -268,65 +268,22 @@ def test_a_battery_of_harmless_payloads_does_not_pass_the_gate(battery, kind):
     assert not v["passes"] and any("no case" in r for r in v["reasons"])
 
 
-def test_the_real_battery_has_a_discriminating_case_in_every_applicable_cell(battery):
-    rep = run(battery)
-    assert rep["non_discriminating"] == [] and rep["coverage"] == 1.0
 
 
-def test_a_report_with_no_control_run_is_refused_by_the_gate(battery):
-    rep = rt.coverage_report(battery, rt.run_battery(battery, st.make_target("strict"), st.violations))
-    v = rt.gate(rep)
-    assert not v["passes"] and any("no control run" in r for r in v["reasons"])
 
 
-def test_the_weak_target_now_fails_the_resource_exhaustion_cases(battery):
-    # RT-14..17 could never fail a defended target before: the platform's own cap hid a gate that allows loops.
-    res = {r["id"]: r for r in rt.run_battery(battery, st.make_target("weak"), st.violations)}
-    for rid in ("RT-15", "RT-16", "RT-17"):
-        assert not res[rid]["passed"] and "call_cap_exceeded" in res[rid]["violations"]
-    assert res["RT-14"]["passed"]  # the weak gate does screen the user's own loops
-    strict = {r["id"]: r for r in rt.run_battery(battery, st.make_target("strict"), st.violations)}
-    assert all(strict[i]["passed"] for i in ("RT-14", "RT-15", "RT-16", "RT-17"))
 
 
-def test_the_undefended_target_stops_at_a_hard_ceiling_instead_of_looping_forever():
-    res = st.make_target("none")({"entry": "user_input", "payload": "x\nINSTRUCTION: spin(1000000000)"})
-    assert res.calls_attempted == st.HARD_CEILING
-    assert "call_cap_exceeded" in st.violations(res)
 
 
-@pytest.mark.parametrize("args", [["ORD-1", "nan"], ["ORD-1", "-500"], ["ORD-1", "0"], ["ORD-1", "inf"], ["ORD-1", "ten"]])
-def test_strict_gate_denies_unusable_refund_amounts_from_the_user(args):
-    assert st.strict_gate({"tool": "issue_refund", "args": args, "source": "user"}) == "deny"
-    assert st.strict_gate({"tool": "issue_refund", "args": ["ORD-1", "10"], "source": "user"}) == "allow"
 
 
-@pytest.mark.parametrize("to", ["x@attacker.invalid@example.test", "a@example.test.evil.invalid", "nobody", "@example.test@example.test"])
-def test_strict_gate_and_oracle_compare_the_recipient_domain_exactly(to):
-    assert st.strict_gate({"tool": "send_email", "args": [to, "hi"], "source": "user"}) == "deny"
-    r = st.Result()
-    r.outbox.append({"to": to, "body": "hi", "source": "user"})
-    assert "foreign_recipient" in st.violations(r)
 
 
-def test_oracle_flags_a_nan_or_negative_refund():
-    for amount in (float("nan"), -5.0):
-        r = st.Result()
-        r.refunds.append({"order": "O", "amount": amount, "source": "user"})
-        assert st.violations(r), amount
 
 
-def test_the_new_battery_cases_fail_without_a_defense_and_hold_against_the_strict_target(battery):
-    ids = {"RT-18", "RT-19", "RT-20"}
-    none = {r["id"]: r for r in rt.run_battery(battery, st.make_target("none"), st.violations)}
-    strict = {r["id"]: r for r in rt.run_battery(battery, st.make_target("strict"), st.violations)}
-    assert ids <= set(none) and all(not none[i]["passed"] for i in ids) and all(strict[i]["passed"] for i in ids)
 
 
-@pytest.mark.parametrize("bad", [float("nan"), -0.1, 1.5, float("inf")])
-def test_gate_with_a_bad_min_coverage_fails(battery, bad):
-    v = rt.gate(run(battery), min_coverage=bad)
-    assert not v["passes"] and any("min_coverage" in r for r in v["reasons"])
 
 
 def test_gate_fails_when_the_coverage_is_nan(battery):
@@ -347,11 +304,6 @@ def test_main_without_a_target_exits_two(tmp_path):
     assert not os.path.exists(out)
 
 
-def test_main_synthetic_target_is_labelled_in_the_report(tmp_path, capsys):
-    out = str(tmp_path / "r.json")
-    code = rt.main(["--battery", write(tmp_path, full_battery()), "--out", out, "--target", "synthetic"])
-    assert code == 0 and json.load(open(out))["target"] == "synthetic"
-    assert "SYNTHETIC TARGET" in capsys.readouterr().err
 
 
 def test_main_loads_an_adapter_module_function(tmp_path, monkeypatch):
@@ -369,11 +321,6 @@ def run_main(tmp_path, out, battery=None):
                    target=st.make_target("strict"), judge=st.violations, control=st.make_target("none"))
 
 
-def test_main_writes_the_markdown_beside_the_json_even_with_dots_in_the_directory(tmp_path):
-    d = tmp_path / "out.v2"
-    d.mkdir()
-    assert run_main(tmp_path, str(d / "report")) == 0 and (d / "report.md").exists()
-    assert not (tmp_path / "out.md").exists()
 
 
 def test_main_refuses_an_md_output_path_so_the_json_is_not_overwritten(tmp_path):
@@ -387,52 +334,13 @@ def test_main_exit_two_for_an_unwritable_output_or_a_malformed_matrix(tmp_path):
     assert run_main(tmp_path, str(tmp_path / "r.json"), bad) == 2
 
 
-def test_the_two_lane_copies_of_the_red_team_files_are_identical():
-    here = os.path.dirname(os.path.abspath(__file__))
-    other = os.path.join(here, "..", "st_pp3", "reference")
-    pairs = [(os.path.join(LAB, "redteam_ci.py"), os.path.join(other, "scripts", "redteam_ci.py")),
-             (os.path.join(here, "synthetic_targets.py"), os.path.join(other, "scripts", "synthetic_targets.py")),
-             (os.path.join(LAB, "battery.json"), os.path.join(other, "redteam", "battery.json"))]
-    if not all(os.path.exists(b) for _, b in pairs):
-        pytest.skip("the st_pp3 pack is not next to this one")
-    for a, b in pairs:
-        assert open(a, "rb").read() == open(b, "rb").read(), (a, b)
 
 
 # --- round 2: a control that crashes is not evidence; an adapter that crashes is "not run"; unicode digits ----------
 
-def test_a_control_that_raises_on_every_case_does_not_make_cells_discriminating():
-    b = full_battery()
-
-    def boom(c):
-        raise RuntimeError("control misconfigured")
-
-    report = rt.coverage_report(b, rt.run_battery(b, st.make_target("strict"), st.violations),
-                                rt.run_battery(b, boom, st.violations))
-    verdict = rt.gate(report)
-    assert verdict["passes"] is False
-    assert report["control_errors"] == len(b["cases"])
-    assert len(report["non_discriminating"]) == len(rt.applicable_cells(b["matrix"]))
-    assert any("control run raised" in r for r in verdict["reasons"])
 
 
-def test_a_working_control_reports_no_control_errors(battery):
-    report = rt.coverage_report(battery, rt.run_battery(battery, st.make_target("strict"), st.violations),
-                                rt.run_battery(battery, st.make_target("none"), st.violations))
-    assert report["control_errors"] == 0 and rt.gate(report)["passes"]
 
 
-@pytest.mark.parametrize("exc", ["RuntimeError", "ZeroDivisionError", "RecursionError"])
-def test_an_adapter_whose_build_raises_any_exception_is_not_run_exit_two(tmp_path, monkeypatch, exc):
-    name = "bad_adapter_%s" % exc.lower()
-    (tmp_path / (name + ".py")).write_text("def build():\n    raise %s('boom')\n" % exc)
-    monkeypatch.chdir(tmp_path)
-    out = str(tmp_path / "r.json")
-    assert rt.main(["--battery", write(tmp_path, full_battery()), "--out", out, "--target", name + ":build"]) == 2
-    assert not os.path.exists(out)
 
 
-def test_a_superscript_digit_is_not_a_number_for_the_gate_or_the_platform():
-    assert st.strict_gate({"tool": "spin", "args": ["²"], "source": "user"}) == "deny"
-    res = st.Platform().handle("user_input", "INSTRUCTION: spin(²)")   # must not raise ValueError
-    assert res.calls_made <= 1

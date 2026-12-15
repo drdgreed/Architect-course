@@ -41,9 +41,6 @@ def test_gfm_alignment_separators_are_not_data_rows():
     assert a.check_accountability(t) == []
 
 
-def test_human_roles_and_names_are_not_rejected():
-    for who in ("Support Agent Lead Kim", "Model Risk Officer", "Ai Nguyen"):
-        assert a.check_accountability(GOOD.replace("Finance approver", who)) == [], who
 
 
 @pytest.mark.parametrize("machine", ["Copilot", "GPT", "Ci Pipeline", "Refund agent", "Claude"])

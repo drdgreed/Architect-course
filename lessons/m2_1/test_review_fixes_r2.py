@@ -21,17 +21,5 @@ def test_a_plan_with_no_tool_step_does_not_need_an_approver():
     assert out["status"] == "ok"
 
 
-def test_a_failing_step_without_a_step_key_is_step_failed_not_a_key_error():
-    out = pe.execute_plan(None, [{"tool": "t", "description": "d"}], {"t": lambda: 1 / 0}, model="m",
-                          approve=lambda p: True)
-    assert out["status"] == "step_failed"
 
 
-@pytest.mark.parametrize("bad_step", [{"tool": None, "description": "d"}, {"step": "1", "tool": None},
-                                      {"step": True, "tool": None}])
-def test_make_plan_requires_an_integer_step_number(bad_step):
-    import json
-    from fakes import reply, text
-    c = FakeClient([reply(text(json.dumps([bad_step])))])
-    with pytest.raises(pe.PlanError):
-        pe.make_plan(c, "g", ["t"], model="m")

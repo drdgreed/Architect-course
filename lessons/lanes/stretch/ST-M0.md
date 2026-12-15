@@ -34,7 +34,7 @@ If the challenge set goes badly, that is information, not failure. Take the Core
 
 - Python 3.9 or later and `pytest`. No API key and no network are needed for any task.
 - Claude Code installed and signed in, as in M0.1 and M0.2. If you cannot do that yet, you are in the wrong lane.
-- Cost: Claude Code use only. Three small builds are about one session; the published average is about $13 per active day, so plan for under $5 ([costs](https://code.claude.com/docs/en/costs)). Set a Console limit of $10 for this set.
+- Cost: Claude Code use only. Three small builds are about one session; the published average is about $13 per active day, so plan for under $5 ([costs](https://code.claude.com/docs/en/costs)). If you pay through a Console account, set a Console limit of $10 for this set; on a company seat there is no Console limit to set, so watch `/usage`.
 
 ## How to run the pack
 
@@ -80,7 +80,7 @@ conversation_cost(user_tokens, reply_tokens, turns, system_tokens, price_in_per_
 max_turns_within_budget(budget_usd, user_tokens, reply_tokens, system_tokens, price_in_per_mtok, price_out_per_mtok)
   The largest number of turns whose total cost is at or under the budget; 0 if even one turn is too dear.
 
-Definition of done: test_t1_run_ledger.py passes (33 tests counting parameters).
+Definition of done: test_t1_run_ledger.py passes (21 tests counting parameters).
 ```
 
 **Acceptance tests (provided):** `test_t1_run_ledger.py`. The stop-reason values are the documented ones ([handling stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons)).
@@ -114,7 +114,7 @@ Missing keys mean empty. Codes:
   INVALID_RULE       an allow or deny entry that is not a string, or does not read as Tool or Tool(pattern); or settings or permissions that are not an object, or allow or deny that is not a list; report it, do not crash. A deny of bare `Read`, or of a pattern that matches everything, covers `.env`; `Read(./.environment-notes.md)` does not
 A clean policy returns []. Document in the module docstring that this is a teaching model, not the real matcher.
 
-Definition of done: test_t2_policy_audit.py passes (42 tests counting parameters).
+Definition of done: test_t2_policy_audit.py passes (38 tests counting parameters).
 ```
 
 **Acceptance tests (provided):** `test_t2_policy_audit.py`. Rule order and modes come from the [permissions](https://code.claude.com/docs/en/permissions) and [permission modes](https://code.claude.com/docs/en/permission-modes) pages, as taught in M0.2 Segment 3.
@@ -142,7 +142,7 @@ Write at least 6 small checks. One boundary or rule per check. Do not import the
 Definition of done: test_t3_mutants.py passes.
 ```
 
-**Acceptance tests (provided):** `test_t3_mutants.py` (8 tests). Three of them check the harness itself, so a weak check set cannot slip through by accident.
+**Acceptance tests (provided):** `test_t3_mutants.py` (7 tests). Three of them check the harness itself, so a weak check set cannot slip through by accident.
 
 **Steps**
 
@@ -184,7 +184,7 @@ Credit beyond the Core gate. Ask a reviewer to score each line; the lane keeps n
 | Fault you found that the pack did not plant | A real defect in a generated file, shown with a failing input, that no provided test covers. |
 | A tighter policy audit | A new finding code with tests you wrote, and a stated false-positive case. |
 | A mutant of your own | One more mutant in `late_fee_target.py`'s style that your checks kill and the reference checks miss, with the check that kills it. |
-| Cost honesty | Your ledger run against a real 10-call script, with the cost compared to the Console usage page and the gap explained. |
+| Cost honesty | Your ledger run against a real 10-call script, with the cost compared to `/usage` or whatever usage page you have access to, and the gap explained. |
 
 ## Sources
 

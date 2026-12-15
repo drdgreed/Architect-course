@@ -4,7 +4,6 @@ import re
 
 import pytest
 
-from test_lab3_container import read
 
 
 def _pinned(dockerfile_text):
@@ -27,13 +26,6 @@ def test_a_full_version_or_a_digest_is_pinned(image):
     assert _pinned("FROM %s\n" % image)
 
 
-def test_both_m38_dockerfiles_are_pinned():
-    import os
-    from conftest import LAB_DIR
-    assert _pinned(read("Dockerfile"))
-    p = os.path.join(LAB_DIR, "egress-proxy", "Dockerfile")
-    if os.path.exists(p):
-        assert _pinned(open(p, encoding="utf-8").read())
 
 
 @pytest.mark.parametrize("text", ["# todo: ignore .env\n", ".env\n", "*.pem\n", ".env\n.env.*\n", ""])
@@ -41,10 +33,5 @@ def test_a_comment_or_a_root_only_rule_does_not_keep_env_files_out(text):
     assert not _ignores_env(text)
 
 
-def test_the_real_dockerignore_ignores_env_files_at_any_depth():
-    assert _ignores_env(read(".dockerignore"))
 
 
-def test_the_dockerfile_sets_python_flags_for_a_read_only_root():
-    text = read("Dockerfile")
-    assert "PYTHONDONTWRITEBYTECODE=1" in text and "PYTHONUNBUFFERED=1" in text

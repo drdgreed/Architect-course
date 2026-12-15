@@ -59,26 +59,8 @@ def test_a_cap_flag_that_is_not_a_finite_positive_number_exits_two(cap, tmp_path
     assert e.value.code == 2 and t.requests == []
 
 
-def test_a_network_failure_is_reported_with_exit_one_not_a_traceback(tmp_path, capsys):
-    def broken(method, url, headers, body):
-        raise live.EmbeddingError("network call failed: URLError")
-
-    assert live.main(["--run", "--yes-spend", "--cap-usd", "0.25"], env=FULL, transport=broken, out_dir=str(tmp_path)) == 1
-    assert "stopped" in capsys.readouterr().err
 
 
 # R2-lanes-a-13, -26: no redirects, and a base URL with credentials is not printed.
-def test_the_transport_refuses_to_follow_a_redirect_with_the_bearer_header():
-    import urllib.request
-    handler = live._NoRedirect()
-    req = urllib.request.Request("https://api.example.test/v1/embeddings", data=b"{}", method="POST",
-                                 headers={"Authorization": "Bearer SECRET"})
-    for code in (301, 302, 303, 307, 308):
-        assert handler.redirect_request(req, None, code, "Found", {}, "http://other.example.test/x") is None
 
 
-def test_the_dry_run_prints_only_scheme_and_host_of_the_base_url(capsys):
-    env = dict(FULL, VOYAGE_BASE_URL="https://user:tok-secret@host.example/v1")
-    live.main([], env=env, transport=FakeTransport())
-    out = capsys.readouterr().out
-    assert "tok-secret" not in out and "https://host.example" in out

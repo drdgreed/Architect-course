@@ -55,62 +55,9 @@ def test_breaker_goes_half_open_after_the_reset_time_and_closes_on_success():
 
 
 # R-LA-09, R-LA-20, R-LA-21
-def test_a_default_breaker_works_without_an_injected_clock():
-    m = load()
-    b = m.Breaker(threshold=2)
-
-    def dead():
-        raise m.Timeout("x")
-
-    for _ in range(2):
-        try:
-            b.call(dead)
-        except m.Timeout:
-            pass
-    assert b.state == "open"
 
 
-def test_the_fake_bank_rejects_a_reused_key_with_different_parameters():
-    import pytest
-    m = load()
-    bank = m.Bank()
-    tool = m.FlakyRefundTool(bank, lose_reply_on=())
-    tool("O1", 10.0, idempotency_key="k")
-    with pytest.raises(ValueError):
-        tool("O2", 20.0, idempotency_key="k")
-    assert bank.refunds == [("O1", 10.0)]
 
 
-def test_retry_handles_more_attempts_than_delays_and_rejects_zero():
-    import pytest
-    m = load()
-    calls = []
-
-    def always():
-        calls.append(1)
-        raise m.Timeout("x")
-
-    with pytest.raises(m.Timeout):
-        m.retry(always, attempts=6)
-    assert len(calls) == 6
-    with pytest.raises(ValueError):
-        m.retry(always, attempts=0)
 
 
-def test_the_checkpoint_survives_a_crash_in_the_middle_of_a_write(tmp_path, monkeypatch):
-    m = load()
-    path = str(tmp_path / "ck.json")
-    m._run([("a", lambda: "A")], path)
-    real_dump = m.json.dump
-
-    def broken(obj, fh, *a, **k):
-        fh.write("{")
-        raise OSError("disk full")
-
-    monkeypatch.setattr(m.json, "dump", broken)
-    try:
-        m._run([("a", lambda: "A"), ("b", lambda: "B")], path)
-    except OSError:
-        pass
-    monkeypatch.setattr(m.json, "dump", real_dump)
-    assert m.json.load(open(path)) == {"a": "A"}

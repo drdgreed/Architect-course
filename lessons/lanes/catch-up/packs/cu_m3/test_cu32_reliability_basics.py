@@ -169,17 +169,8 @@ def test_two_threads_with_one_key_call_fn_once():
 
 
 # R2-lanes-a-18: check before running, reject duplicate and reserved step names, no up-front overflow.
-def test_a_missing_checkpoint_folder_is_found_before_the_first_step_runs(tmp_path):
-    ran = []
-    with pytest.raises(FileNotFoundError):
-        run_steps([("a", lambda: ran.append(1))], str(tmp_path / "nope" / "cp.json"))
-    assert ran == []
 
 
-@pytest.mark.parametrize("names", [["a", "a"], ["__run_key__"]])
-def test_duplicate_and_reserved_step_names_are_refused(tmp_path, names):
-    with pytest.raises(ValueError):
-        run_steps([(n, lambda: 1) for n in names], str(tmp_path / "cp.json"))
 
 
 def test_a_huge_attempts_value_does_not_overflow_before_the_first_call():

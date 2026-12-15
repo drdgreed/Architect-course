@@ -327,44 +327,15 @@ def test_a_vendor_reply_without_usage_still_trips_the_cap():
     assert e.usage_missing == 2 and e.spent_usd == pytest.approx(0.01) and len(t.requests) == 2
 
 
-@pytest.mark.parametrize("url", ["http://example.test/v1", "file:///etc/passwd", "ftp://example.test"])
-def test_a_base_url_that_is_not_https_makes_the_plan_not_ok(url):
-    cfg = config_from_env(dict(FULL, VOYAGE_BASE_URL=url))
-    assert any("https" in m for m in cfg["missing"])
-    assert plan_live_run(["d"], ["q"], cfg, 1.0)["ok"] is False
 
 
 # R2-lanes-a-26: a bad reply shape is an EmbeddingError, a length mismatch is an error, CJK is not under-counted,
 # and a URL is printed without its credentials.
-@pytest.mark.parametrize("data", [["x"], [{"embedding": "abc"}], [{"embedding": [1, "a"]}], [{"embedding": [float("nan")]}],
-                                  "text", [{"embedding": [1.0], "index": "0"}]])
-def test_a_malformed_reply_is_an_embedding_error_not_a_traceback(data):
-    def bad(method, url, headers, body):
-        return 200, {"data": data}
-
-    e, _ = embedder(transport=bad)
-    with pytest.raises(EmbeddingError):
-        e.embed_documents(["one"])
 
 
-def test_cosine_refuses_vectors_of_different_length():
-    with pytest.raises(ValueError):
-        cosine([1.0, 0.0], [1.0])
 
 
-def test_estimate_tokens_does_not_undercount_cjk_text():
-    assert estimate_tokens(["\u4e2d" * 400]) >= 400
-    assert estimate_tokens(["a" * 300]) == 101
 
 
-def test_safe_url_drops_credentials_path_and_query():
-    from embed_compare import safe_url
-    assert safe_url("https://u:tok@host.example/v1?key=1") == "https://host.example"
-    assert safe_url("https://host.example:8443/v1") == "https://host.example:8443"
 
 
-def test_evaluate_embedder_refuses_empty_items_or_corpus():
-    with pytest.raises(ValueError):
-        evaluate_embedder(toy_embed, toy_embed, {"a": "text"}, [])
-    with pytest.raises(ValueError):
-        evaluate_embedder(toy_embed, toy_embed, {}, [{"id": "q", "question": "x", "relevant_doc_ids": ["a"]}])

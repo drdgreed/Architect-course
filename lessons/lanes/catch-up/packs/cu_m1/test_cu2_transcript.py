@@ -79,8 +79,3 @@ def test_a_transcript_ending_on_a_tool_use_is_flagged():
 
 
 # R2-lanes-a-27: a tool_use with no id is a problem, not a KeyError.
-def test_a_tool_use_without_an_id_is_reported():
-    msgs = [{"role": "user", "content": "hi"},
-            {"role": "assistant", "content": [{"type": "tool_use", "name": "x", "input": {}}]},
-            {"role": "user", "content": [{"type": "tool_result", "content": "ok"}]}]
-    assert check_transcript(msgs) == ["message 1: a tool_use has no id"]

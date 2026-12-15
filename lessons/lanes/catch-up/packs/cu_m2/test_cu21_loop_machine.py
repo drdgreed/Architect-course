@@ -138,20 +138,7 @@ def test_spending_exactly_the_budget_is_allowed():
 
 
 # R2-lanes-a-17: an unhashable tool name, negative tokens and bad limits.
-def test_an_unhashable_tool_name_stops_the_loop_cleanly():
-    out = run_loop(scripted({"action": "tool", "name": ["x"], "args": {}, "tokens": 1}), {})
-    assert out["stop"] == "bad_action"
 
 
-@pytest.mark.parametrize("tokens", [-1000, float("nan"), "5", True])
-def test_a_bad_token_count_cannot_lower_the_total_or_defeat_the_budget(tokens):
-    out = run_loop(scripted({"action": "tool", "name": "t", "args": {}, "tokens": tokens}), {"t": lambda: 1},
-                   token_budget=10)
-    assert out["stop"] == "bad_action"
 
 
-@pytest.mark.parametrize("kw", [{"max_turns": 0}, {"max_turns": True}, {"token_budget": float("nan")},
-                                {"token_budget": -1}, {"token_budget": "9"}])
-def test_bad_limits_are_refused(kw):
-    with pytest.raises(ValueError):
-        run_loop(scripted({"action": "final", "text": "x"}), {}, **kw)

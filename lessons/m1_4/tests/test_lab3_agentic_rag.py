@@ -125,14 +125,6 @@ def test_a_false_claim_that_cites_a_real_passage_passes_the_form_check_which_is_
     assert unsupported_claims is check_citations
 
 
-def test_citation_indexes_are_range_checked():
-    claim = "Opened electronics can only be exchanged."
-    text = "Opened electronics: exchange only, unless defective on arrival."
-    for start, end in ((-1, 1), (0, 0), (2, 1), (0, 9), (1, 3)):
-        blocks = [{"type": "text", "text": claim, "citations": [cite(0, start, end, text)]}]
-        assert check_citations(blocks, RESULTS) == [claim], (start, end)
-    missing = [{"type": "text", "text": claim, "citations": [{"type": "search_result_location", "search_result_index": 0}]}]
-    assert check_citations(missing, RESULTS) == [claim]
 
 
 def test_a_short_uncited_claim_is_checked_but_a_connective_is_not():

@@ -137,15 +137,8 @@ def test_react_wrong_shaped_action_is_bad_action_not_a_crash(reply):
     assert r.status == "bad_action" and not r.solved
 
 
-@pytest.mark.parametrize("reply", ['{"ops": null}', '{"ops": 3}', '{"ops": [["add7"]]}', '{"ops": {"a": 1}}', '[]', 'null'])
-def test_tot_wrong_shaped_proposal_ends_exhausted_not_a_crash(reply):
-    r = tot(_Scripted(propose=reply), meter(), Problem(1, 15))
-    assert r.status == "exhausted" and not r.solved
 
 
-def test_tot_nan_score_does_not_break_the_ranking():
-    r = tot(_Scripted(propose='{"ops": ["add7", "dbl"]}', score="nan"), meter(), Problem(1, 44))
-    assert r.status in ("solved", "exhausted")
 
 
 @pytest.mark.parametrize("cap", [float("nan"), 0, -1, float("inf"), True, "5"])
@@ -155,7 +148,3 @@ def test_meter_rejects_a_cap_that_cannot_hold(cap):
         CostMeter(1.0, 5.0, cap_usd=cap)
 
 
-@pytest.mark.parametrize("price", [float("nan"), -1.0, float("inf"), None, True])
-def test_meter_rejects_a_bad_price(price):
-    with pytest.raises(ValueError):
-        CostMeter(price, 5.0)

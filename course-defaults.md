@@ -18,7 +18,7 @@ The same tools then run as the agent. The Customer Operations Copilot (COC) is b
 What you need installed before Module M0.2:
 
 - Claude Code, installed and signed in. Follow Anthropic's current setup page; the course does not pin an install method.
-- An Anthropic API key with billing and a spend limit, for headless, SDK and any live eval work (D18). Create it in the Console with its own limit.
+- A Claude Code login, for example through a company Enterprise seat. An Anthropic API key with billing and a spend limit is optional: it is needed only for a few homework steps and for live runs on the key route (see the README, Access paths; D18). If you want one, create it in the Console with its own limit.
 - Git, a shell, and Docker for the deploy step in each project (D19).
 - Python 3.9 or newer with `pytest`, to run the acceptance tests and the reference solutions (D13). You review Python; you do not have to author it (D10).
 
@@ -104,7 +104,8 @@ The building figures rest on Anthropic's published average of about $13 per deve
 
 | Variable | Used by | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | all live runs | The key. Export it in your shell or keep it in an untracked `.env`. |
+| `ANTHROPIC_API_KEY` | live runs on the key route | The key. Export it in your shell or keep it in an untracked `.env`. Not needed on a seat for `claude -p`; a key set in your shell overrides the seat login in `-p` runs. |
+| `COURSE_LLM_ROUTE` | PP-1 live runs | `seat` calls Claude through your Claude Code login (`support/seat_client.py`); unset or `api` uses the key. Only PP-1 reads it today. |
 | `CLAUDE_MODEL`, `CLAUDE_JUDGE_MODEL` | PP-1 | Answer model and optional cheaper judge model. |
 | `SPEND_CAP_USD`, `MAX_MODEL_CALLS_PER_QUESTION`, `MAX_OUTPUT_TOKENS` | PP-1 | Spend, turn and output caps. |
 | `PRICE_IN_PER_MTOK`, `PRICE_OUT_PER_MTOK` | PP-1 | Prices the cap uses. Update when the model changes. |
@@ -159,7 +160,7 @@ Rules that apply to all of them: defaults are safe, invalid values fail at start
 | Provider-neutral seam | Removed | D3 |
 | Reference solutions and acceptance tests | Python, written by the course, not the learner | D13 |
 | Python version | 3.9 or newer for references and tests (project Dockerfiles use 3.11 or 3.12.8 images; the PP-1 tag floats, which is a known item to harden) | D13 |
-| Prerequisites | Professional engineering experience; Claude Code access; an API key | D10, D18 |
+| Prerequisites | Professional engineering experience; a Claude Code login; an API key is optional | D10, D18 |
 | Build model | Mid tier, `claude-sonnet-5-5` | D18 |
 | Bulk eval, judge, routing model | Smallest tier, `claude-haiku-5-5` | D18 |
 | Spend caps | Per project (section 4) | D18 |

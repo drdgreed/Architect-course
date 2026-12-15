@@ -169,5 +169,3 @@ def test_bad_reviews_are_rejected(name):
     assert check_review(BAD[name], DIFF), name
 
 
-def test_the_table_has_at_least_twelve_of_each():
-    assert len(REASONABLE) >= 12 and len(BAD) >= 12

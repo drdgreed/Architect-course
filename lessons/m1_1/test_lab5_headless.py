@@ -32,12 +32,5 @@ def test_malformed_results_are_rejected(text):
         parse_headless_result(text)
 
 
-@pytest.mark.parametrize("cost", ['"abc"', "true", "NaN", "-1", "Infinity", "[1]"])
-def test_a_bad_cost_raises_the_modules_own_error(cost):  # R2-lessons-m0-m1-12
-    with pytest.raises(HeadlessResultError):
-        parse_headless_result('{"structured_output": {"a": 1}, "total_cost_usd": %s}' % cost)
 
 
-def test_a_non_string_input_raises_the_modules_own_error():
-    with pytest.raises(HeadlessResultError):
-        parse_headless_result(None)

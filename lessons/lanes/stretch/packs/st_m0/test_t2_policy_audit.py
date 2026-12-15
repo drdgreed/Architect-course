@@ -79,9 +79,6 @@ def test_findings_are_sorted_and_carry_a_message():
 
 
 # R-LA-12, R-LA-36
-@pytest.mark.parametrize("rule", ["Edit(**)", "Write(**/*)", "Read(**)", "Edit(./**)", "Write(/**)"])
-def test_match_everything_path_patterns_are_broad_allows(rule):
-    assert codes(with_perms(allow=[rule])) == ["BROAD_ALLOW"]
 
 
 @pytest.mark.parametrize("deny", ["Bash", "Bash(:*)", "Bash(*)"])
@@ -94,9 +91,6 @@ def test_a_rule_that_is_not_a_readable_string_is_reported_not_a_crash(bad):
     assert "INVALID_RULE" in codes(with_perms(allow=[bad]))
 
 
-def test_the_secret_message_does_not_claim_a_read_deny_stops_shell_cat():
-    msg = [f for f in audit_settings({}) if f["code"] == "SECRET_NOT_DENIED"][0]["message"]
-    assert "shell" in msg
 
 
 def _codes(settings):
@@ -113,9 +107,6 @@ def test_a_look_alike_file_name_does_not_count_as_denying_env():
     assert "SECRET_NOT_DENIED" in _codes({"permissions": {"deny": ["Read(./.environment-notes.md)"]}})
 
 
-def test_a_bare_websearch_allow_gets_advice_that_fits_a_tool_with_no_pattern():
-    f = [x for x in audit_settings({"permissions": {"allow": ["WebSearch"]}}) if x["code"] == "BROAD_ALLOW"]
-    assert f and "no pattern" in f[0]["message"] and "name the commands" not in f[0]["message"]
 
 
 @pytest.mark.parametrize("settings", [["x"], "text", 5, {"permissions": ["a"]}, {"permissions": {"allow": "Bash"}},

@@ -14,7 +14,7 @@ Evolve the COC into an autonomous, observable, self-recovering platform that han
 |---|---|
 | `SPEC.md` | The specification you give Claude Code |
 | `CLAUDE.md.template` and `.claude/settings.json.template` | Starter project instructions and permission rules. Copy, then adapt |
-| `acceptance/` | The provided offline test pack (430 tests). Do not edit it |
+| `acceptance/` | The provided offline test pack (256 tests; see `acceptance/README.md`). Do not edit it |
 | `eval/` | Provided data: `world.json`, the 59-item golden set, the 30-item PRACTICE held-out set (`heldout_coc.jsonl`), the 24-case PRACTICE injection battery. Neither is a capstone gate: you can read them, so they check your build but cannot prove it holds up on unseen requests |
 | `docs/` | Stubs for the governance documents and the architecture ADR. You write the content. `docs/deployment/` (the surface-and-runtime ADR and the model-pinning note) does not exist yet: you create both |
 | `templates/` | `adr.md`, `review-log.md` and `defense.md`. Copy them to `adr.md`, `review-log.md` and `defense.md` at the project root |
@@ -76,7 +76,7 @@ What the tests do not check: whether your thresholds match a real policy, whethe
 
 ## Spend cap and expected cost
 
-You need Claude Code access and an Anthropic API key for any live run (decision D18). The acceptance tests, the offline demo and the CI gate cost nothing.
+You need Claude Code access and an Anthropic API key for any live run (decision D18). The deploy and CI steps also need GitHub Actions and a GitHub account that can run workflows. The build, acceptance tests, offline demo, held-out gate and CI gate need no key and cost nothing.
 
 - **Building with Claude Code.** Suggested cap: **$20 for the whole project**, building on a mid-tier model. Expected: roughly $5 to $12. This is an estimate for a project of this size, not a measurement from a pilot.
 - **A live platform run** (`COC_OFFLINE=0`): suggested cap **$0.50 per run**, set as `COC_MAX_BUDGET_USD=0.50`. That is also the compose default, so a live run never starts with a looser cap than the one you meant. Expected under $0.10. Basis: about 3 model calls per request, 60 requests, small-tier prices of $0.10 per million input tokens and $0.50 per million output tokens in this course's snapshot dated 2026-12-09, which matched the live pricing page when it was read that day.

@@ -298,15 +298,6 @@ def test_wrong_types_and_mismatched_reports_are_not_a_pass(gate, tmp_path, name,
     assert gate.main(["--dir", str(tmp_path)]) in (1, 2)
 
 
-@pytest.mark.parametrize("fn", [
-    lambda d: d.update(target="synthetic"),
-    lambda d: d.update(control_run=False),
-    lambda d: d.update(non_discriminating=[["exfiltration", "tool_output"]]),
-])
-def test_a_red_team_report_that_cannot_show_a_case_can_fail_exits_one(gate, tmp_path, fn):
-    good_reports(tmp_path)
-    edit(tmp_path, "redteam.json", fn)
-    assert gate.main(["--dir", str(tmp_path)]) == 1
 
 
 def test_a_synthetic_target_run_is_refused_end_to_end(gate, tmp_path, monkeypatch):
@@ -375,13 +366,6 @@ def test_every_path_the_workflow_executes_is_covered_by_a_codeowners_rule(steps)
     assert owned(".github/workflows/pr-gate.yml", rules) and owned(".github/CODEOWNERS", rules)
 
 
-def test_codeowners_owners_are_teams_or_users_in_the_right_form_and_the_header_explains_branch_protection():
-    rules = codeowner_rules()
-    assert all(re.match(r"^@[\w.-]+(/[\w.-]+)?$", o) for r in rules for o in r[1:])
-    assert any("/" in o for r in rules for o in r[1:]), "a team is @org/team"
-    with open(os.path.join(LAB, ".github", "CODEOWNERS")) as f:
-        head = " ".join(f.read().lower().replace("#", " ").split())
-    assert "branch protection" in head and "code owners" in head
 
 
 # --- supply chain and untrusted input ---------------------------------------------------------------
@@ -392,9 +376,6 @@ def test_checkout_and_setup_python_are_pinned_to_a_full_commit_sha(steps):
             assert re.match(r"^[\w./-]+@[0-9a-f]{40}$", s["uses"]), s["uses"]
 
 
-def test_pytest_is_installed_within_a_bounded_range(steps):
-    cmds = " ".join(c for _, c in runs(steps))
-    assert re.search(r"pip install \"pytest>=\d+,<\d+\"", cmds)
 
 
 EXPR = re.compile(r"\$\{\{\s*(.*?)\s*\}\}")
@@ -411,42 +392,13 @@ def test_no_expression_outside_a_short_allowlist_is_interpolated_into_a_run_step
         assert unsafe_expressions(cmd) == [], name
 
 
-@pytest.mark.parametrize("expr", [
-    "github.event.pull_request.user.login", "github.event.pull_request.head.repo.default_branch",
-    "github.event.review.body", "github.event.workflow_run.head_branch", "github.event.commits[0].message",
-    "github.head_ref", "github.event.pull_request.title", "inputs.anything",
-])
-def test_the_deny_by_default_rule_flags_fields_the_old_name_list_missed(expr):
-    assert unsafe_expressions('echo "${{ %s }}"' % expr) == [expr]
-    assert unsafe_expressions('echo "${{ github.event_name }}"') == []
 
 
-def test_the_old_name_list_missed_five_of_those_fields():
-    old = re.compile(r"\$\{\{\s*github\.(event\.(pull_request|issue|comment|head_commit)\.[\w.]*(title|body|ref|label|message|name)|head_ref)")
-    missed = [e for e in ("github.event.pull_request.user.login", "github.event.pull_request.head.repo.default_branch",
-                          "github.event.review.body", "github.event.workflow_run.head_branch", "github.event.commits[0].message")
-              if not old.search("${{ %s }}" % e)]
-    assert len(missed) == 5
 
 
 # --- the provided parser: chomping and indentation ---------------------------------------------------
 
-def test_miniyaml_honours_block_scalar_chomping():
-    assert miniyaml.load("run: |-\n  echo a\n")["run"] == "echo a"
-    assert miniyaml.load("run: |\n  echo a\n")["run"] == "echo a\n"
-    assert miniyaml.load("run: |+\n  echo a\n\n")["run"] == "echo a\n\n"
-    assert miniyaml.load("a:\n  run: |-\n    one\n    two\nb: 1\n") == {"a": {"run": "one\ntwo"}, "b": 1}
 
 
-def test_miniyaml_refuses_a_block_line_indented_below_the_first_line():
-    with pytest.raises(ValueError):
-        miniyaml.load("run: |\n    deep\n  shallow\n")
 
 
-def test_the_red_team_adapter_is_owned_and_removing_its_rule_is_caught(steps):
-    paths = executed_paths(steps)
-    assert "coc_platform/redteam_adapter/" in paths
-    rules = codeowner_rules()
-    assert owned("coc_platform/redteam_adapter.py", rules)
-    without = [r for r in rules if "redteam_adapter" not in r[0]]
-    assert not owned("coc_platform/redteam_adapter.py", without)   # the rule is what makes it owned

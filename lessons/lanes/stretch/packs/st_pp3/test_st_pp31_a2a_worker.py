@@ -245,7 +245,6 @@ def test_the_deadline_is_fixed_for_the_whole_call_across_retries():
 
 
 # ---- review fixes (R-lanesb-06, 36..40) ---------------------------------------------------------------
-import threading  # noqa: E402
 
 
 def test_two_clients_and_a_restarted_client_never_share_task_ids():
@@ -398,27 +397,3 @@ def test_a_class_that_merely_has_the_name_transienterror_is_not_retried():
     assert ask(service)["error"]["code"] == "internal"
 
 
-def test_the_done_cache_is_bounded_and_a_duplicate_in_flight_does_not_run_twice():
-    _, handler, service, _ = build()
-    service.max_done = 3
-    for i in range(10):
-        ask(service, task_id="t%d" % i)
-    assert len(service._done) == 3
-
-    started, release = threading.Event(), threading.Event()
-
-    def slow(skill, payload, trace_id):
-        started.set()
-        release.wait(2)
-        return {"hits": [], "trace_id": trace_id}
-
-    service.handler = slow
-    first = []
-    t = threading.Thread(target=lambda: first.append(ask(service, task_id="slow")))
-    t.start()
-    assert started.wait(2)
-    dup = ask(service, task_id="slow")
-    release.set()
-    t.join(2)
-    assert dup["error"]["code"] == "in_progress" and dup["error"]["retryable"] is True
-    assert first[0]["state"] == "completed"

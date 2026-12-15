@@ -105,7 +105,7 @@ The pack is `st_m2_1/test_st21_search.py` with `st_m2_1/fakes.py` (a fake model 
 2. Give the spec; let Claude Code implement against the tests; run them yourself.
 3. Run `compare()` on the provided easy and trap problems with prices you inject (any consistent pair, for example 1.0 and 5.0 USD per million tokens, since the fake has no real price). Write `results.md` with the table and three sentences: where search paid for itself, where it did not, and what would change the answer on a real task.
 4. Vary `breadth` and `beam` over at least four settings and add one more row or plot to `results.md`: solve rate against mean calls.
-5. Optional live run (not needed for credit): wire a real client behind the same interface and run ten problems per method. **Suggested cap: USD 2**, set in the Console workspace before you start, plus `cap_usd` on the meter. Measure and report what it actually costs. If you do it, note that real replies will not match the strict reply format on every call, so count malformed replies as a metric.
+5. Optional live run (not needed for credit): wire a real client behind the same interface and run ten problems per method. **Suggested cap: USD 2**, set in the Console workspace before you start if you hold a key, plus `cap_usd` on the meter. Without a key, skip it or run 3 problems per method with a `claude -p` completer; it is not needed for credit. Measure and report what it actually costs. If you do it, note that real replies will not match the strict reply format on every call, so count malformed replies as a metric.
 
 **Review (graded):** log at least 4 findings in `review-log.md`. At least one must examine what happens when the model's score is wrong but plausible, as opposed to unparseable. At least one must say what the visited-set pruning assumes about the task and when that assumption fails.
 
@@ -176,7 +176,7 @@ Do not change traffic.py or the tests.
 
 ### Acceptance tests
 
-`st_m2_2/test_st22_learned_router.py` (42 tests). The ones that matter most:
+`st_m2_2/test_st22_learned_router.py` (22 tests). The ones that matter most:
 
 - the traffic contains duplicates, and after `split` no normalised text appears twice anywhere and no text crosses a split boundary;
 - every split holds every route, test shares are sensible, and the split is deterministic per seed;
@@ -192,7 +192,7 @@ Do not change traffic.py or the tests.
 1. Plan mode. In the plan, check which split each fitted quantity uses. Reject any plan that tunes anything on test.
 2. Implement against the tests; run them.
 3. Run `build_router` on three different seeds and report accuracy, calibration error before and after, the threshold, coverage and human-queue rate. The numbers move between seeds. Say by how much, because that spread is the honest uncertainty of a 120-row test set.
-4. Compare against the M2.3 model-based router on the same test rows by scripting a fake classifier of your own, or run it live (optional; **suggested cap USD 1**, one short call per test row on the smallest model tier). State the cost per thousand routed messages for each approach, using only prices you read from the pricing page that day.
+4. Compare against the M2.3 model-based router on the same test rows by scripting a fake classifier of your own, or run it live (optional; **suggested cap USD 1**, one short call per test row on the smallest model tier; on a seat, use the fake classifier or run 20 rows through `claude -p`). State the cost per thousand routed messages for each approach, using only prices you read from the pricing page that day.
 5. Write `results.md`: the confusion matrix on test, which route pairs are confused and why (look at the vocabulary), and a recommendation: replace, keep, or use the learned router first with the model as a second opinion on low confidence.
 
 **Review (graded):** at least 4 findings. Required: one about leakage (what would have happened if you had split before deduplicating, shown by an experiment, not argued); one about what the temperature fit assumes about future traffic; one about a message class the training data does not cover and where it will go.
@@ -364,7 +364,7 @@ Do not change fakes.py or the tests.
 
 ### Acceptance tests
 
-`st_m2_4/test_st24_reply_optimizer.py` (63 tests) with `st_m2_4/fakes.py`. The fake model can be told to misbehave on purpose when it revises (`noop`, `worse`, `invent`, `drop_refs`, `claim_done`, `one_fix`, `gaming`) and when it critiques (`rubber_stamp`, `garbage`). The tests check each stop reason; that a good draft costs exactly one call; that a dropped reference is repaired and kept while an invented fact is rejected; that an unscored revision is never shipped when the budget runs out; and a property test: **for every misbehaviour and every case, an independent judge never scores the shipped reply below the draft**. `measure` is tested with an honest critic (a positive interval), a rubber-stamp critic (a zero delta that the independent judge exposes) and a reviser that changes nothing (no better, same cost). The judge in `fakes.py` has its own checks (it does not call the critic's `features()`), treats lost facts as an automatic 1, and a `gaming` reviser that satisfies the critic and throws the facts away is measured as `worse`. The done-claim and amount checks are tested against paraphrases ("We've refunded you", "500 dollars", `ORD-100019`), because a test that uses the fake reviser's own phrase proves nothing.
+`st_m2_4/test_st24_reply_optimizer.py` (40 tests) with `st_m2_4/fakes.py`. The fake model can be told to misbehave on purpose when it revises (`noop`, `worse`, `invent`, `drop_refs`, `claim_done`, `one_fix`, `gaming`) and when it critiques (`rubber_stamp`, `garbage`). The tests check each stop reason; that a good draft costs exactly one call; that a dropped reference is repaired and kept while an invented fact is rejected; that an unscored revision is never shipped when the budget runs out; and a property test: **for every misbehaviour and every case, an independent judge never scores the shipped reply below the draft**. `measure` is tested with an honest critic (a positive interval), a rubber-stamp critic (a zero delta that the independent judge exposes) and a reviser that changes nothing (no better, same cost). The judge in `fakes.py` has its own checks (it does not call the critic's `features()`), treats lost facts as an automatic 1, and a `gaming` reviser that satisfies the critic and throws the facts away is measured as `worse`. The done-claim and amount checks are tested against paraphrases ("We've refunded you", "500 dollars", `ORD-100019`), because a test that uses the fake reviser's own phrase proves nothing.
 
 ### Steps
 
@@ -372,7 +372,7 @@ Do not change fakes.py or the tests.
 2. Implement against the tests; run them.
 3. Run `measure` on the provided cases, then on a set of at least 20 draft replies you write yourself from PP-2's reference outputs (synthetic data only). Write 20 gold judgments by hand first, as in `HW-2.1`, and use them to check your independent judge before you trust its delta.
 4. Report the delta, its interval, calls per reply, and cost per improved reply (prices injected). Add the two-round curve: mean score after 0, 1 and 2 rounds.
-5. Optional live run, not needed for credit: swap the fake for the PP-2 wrapper on the 20 drafts. **Suggested cap: USD 3**, set in the Console workspace before you start. Use a different model for the judge than for the loop, which the develop-tests page advises for grading.
+5. Optional live run, not needed for credit: swap the fake for the PP-2 wrapper on the 20 drafts. **Suggested cap: USD 3**, set in the Console workspace before you start if you hold a key. Without one, run 5 drafts through `claude -p`, or skip it; it is not needed for credit. Use a different model for the judge than for the loop, which the develop-tests page advises for grading.
 
 **Review (graded):** at least 4 findings. Required: one about Goodhart's law, meaning what the loop optimizes (the critic's rubric) against what you want (replies customers find helpful), and one concrete way the independent judge could share the critic's blind spot; one about the stop rule, naming the case where "no gain" stops too early; one about an invariant the pack does not check that you would add.
 

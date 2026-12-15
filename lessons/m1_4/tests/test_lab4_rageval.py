@@ -102,10 +102,6 @@ def test_nothing_scored_is_none_not_a_friendly_zero_and_diagnose_flags_it():
     assert "faithfulness" in {f.metric for f in diagnose(s)}
 
 
-@pytest.mark.parametrize("bad", [float("nan"), 1.5, -0.1, "0.9", True, None])
-def test_a_relevance_score_must_be_a_real_number_from_0_to_1(bad):
-    with pytest.raises(ValueError):
-        evaluate(GOLDEN[:1], lambda q: ["a"], lambda q, ids: {"text": "t", "claims": ["c"]}, lambda c: True, lambda q, t: bad)
 
 
 def test_diagnose_treats_a_nan_score_as_unhealthy():

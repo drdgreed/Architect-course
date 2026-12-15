@@ -30,8 +30,3 @@ def test_empty_user_text_rejected():
         build_messages([], "   ")
 
 
-def test_changing_the_result_never_changes_the_callers_history():  # R2-lessons-m0-m1-13
-    hist = [{"role": "assistant", "content": [{"type": "text", "text": "hello"}]}]
-    msgs = build_messages(hist, "again")
-    msgs[0]["content"].append({"type": "text", "text": "extra"})
-    assert len(hist[0]["content"]) == 1

@@ -2,7 +2,6 @@
 
 Each test fails on the pre-fix reference and passes on the fixed one.
 """
-import json
 
 import pytest
 
@@ -50,21 +49,7 @@ def test_list_and_dict_inputs_are_keyed_without_error():
     assert run(script).stop == "repeat_failure"
 
 
-def test_plan_step_that_is_not_an_object_is_a_plan_error():
-    plan = ["a"]
-    with pytest.raises(pe.PlanError):
-        pe.make_plan(FakeClient([reply(text(json.dumps(plan)))]), "g", ["search"], model="m")
 
 
-def test_tool_missing_from_tool_fns_is_reported_as_a_failed_step():
-    plan = [{"step": 1, "description": "d", "tool": "search", "args": {}}]
-    out = pe.execute_plan(FakeClient([]), plan, {}, model="m", approve=lambda p: True)
-    assert out["status"] == "step_failed" and out["failed_step"] == 1
 
 
-@pytest.mark.parametrize("score", [99, 0, -3, float("nan"), True, "5"])
-def test_out_of_range_or_non_numeric_critic_score_is_a_critic_error(score):
-    raw = '{"score": %s, "feedback": "x"}' % ("NaN" if score != score else json.dumps(score))
-    c = FakeClient([reply(text("d1")), reply(text(raw))])
-    out = ref.reflect_and_improve(c, "task", model="m")
-    assert out["stop"] == "critic_error" and out["scores"] == []

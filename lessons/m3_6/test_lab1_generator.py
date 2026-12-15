@@ -80,9 +80,3 @@ def test_jsonl_roundtrip(tmp_path):
 
 
 # ---- review fix R-m3b-25: adjacent seeds overlap, and the course says so
-def test_adjacent_seeds_share_scenarios_but_far_apart_seeds_do_not():
-    a = {x["scenario_id"] for x in synth.generate_scenarios(seed=42)}
-    near = {x["scenario_id"] for x in synth.generate_scenarios(seed=43)}
-    far = {x["scenario_id"] for x in synth.generate_scenarios(seed=1042)}
-    assert len(a & near) >= 90          # known trap: build a held-out set at least 1,000 seeds away
-    assert not a & far

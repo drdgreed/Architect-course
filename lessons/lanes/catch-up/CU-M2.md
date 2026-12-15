@@ -421,7 +421,7 @@ The host shows the model one flat list of names. With one server registered, tha
 
 ### Micro-exercise 2.4b (code, 70 min)
 
-Create `toy_mcp.py` with three classes and make `test_cu24_toy_mcp.py` pass (14 cases). Everything runs in one process; there is no socket.
+Create `toy_mcp.py` with three classes and make `test_cu24_toy_mcp.py` pass (13 cases). Everything runs in one process; there is no socket.
 
 ```text
 class ToyError(Exception)           # has .code
@@ -528,7 +528,7 @@ Trace each sequence and give the final state and the amount paid. The limit is 5
 
 ### Micro-exercise 2.5b (code, 40 min)
 
-Create `approval_flow.py` and make `test_cu25_approval_flow.py` pass (22 cases).
+Create `approval_flow.py` and make `test_cu25_approval_flow.py` pass (31 cases).
 
 ```text
 class IllegalTransition(ValueError)
@@ -626,7 +626,7 @@ List at least four problems.
 
 ### Micro-exercise 2.6b (code, 40 min)
 
-Create `contract_reader.py` and make `test_cu26_contract_reader.py` pass (15 cases). The tests read the two fixtures; set `LAB_DIR=.` as before and keep the `fixtures/` folder next to your tests.
+Create `contract_reader.py` and make `test_cu26_contract_reader.py` pass (12 cases). The tests read the two fixtures; set `LAB_DIR=.` as before and keep the `fixtures/` folder next to your tests.
 
 ```text
 SECTIONS                                # module constant, eight names in this order:

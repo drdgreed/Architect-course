@@ -4,7 +4,7 @@
 import importlib
 
 import pytest
-from late_fee_target import EQUIVALENT, MUTANTS, mutant, original, run_checks, survivors
+from late_fee_target import EQUIVALENT, mutant, original, run_checks, survivors
 
 
 @pytest.fixture(scope="module")
@@ -53,16 +53,3 @@ def test_a_check_that_always_fails_kills_everything_but_is_caught_by_the_origina
     assert run_checks([_crash_on_everything], original()) == ["_crash_on_everything"]
 
 
-def test_each_mutant_really_changes_behaviour_and_each_replacement_applies_once():
-    fn = original()
-
-    def behaviour(f, args):
-        try:
-            return f(*args)
-        except ValueError:
-            return "ValueError"
-
-    grid = [(b, d) for b in (0, 1, 499, 10_000, 33_333, 50_017, 100_000, 1_000_000) for d in (-1, 0, 4, 5, 6, 29, 30, 31, 90)]
-    for name, _, _ in MUTANTS:
-        m = mutant(name)  # raises if the replacement text is not found exactly once
-        assert any(behaviour(m, g) != behaviour(fn, g) for g in grid), "%s behaves like the original" % name

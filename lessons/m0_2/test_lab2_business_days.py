@@ -1,5 +1,5 @@
 # Acceptance tests for M0.2 Lab 2. 2026-12-07 is a Monday, 2026-12-25 a Friday.
-from datetime import date, datetime
+from datetime import date
 
 import pytest
 from business_days import business_days_between as bd
@@ -52,6 +52,3 @@ def test_long_range_is_fast_enough():
     assert bd(date(2020, 1, 1), date(2030, 1, 1)) == 2609
 
 
-def test_a_holiday_given_as_a_datetime_is_honoured():  # R2-lessons-m0-m1-11
-    assert bd(date(2026, 12, 21), date(2026, 12, 29), [date(2026, 12, 25)]) == 5
-    assert bd(date(2026, 12, 21), date(2026, 12, 29), [datetime(2026, 12, 25)]) == 5

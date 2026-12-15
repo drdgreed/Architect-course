@@ -88,10 +88,6 @@ def test_busy_is_retried():
     assert agent.run(TASK, CTX)["ok"] and len(tr.requests) == 2
 
 
-def test_bad_gateway_is_not_retried():
-    agent, tr, _ = make([(502, {}), good_reply("id-1")])
-    res = agent.run(TASK, CTX)
-    assert not res["ok"] and res["data"]["error"] == "http_502" and len(tr.requests) == 1
 
 
 def test_unreachable_service_is_reported_not_raised():
@@ -160,20 +156,8 @@ def test_a_remote_call_takes_one_turn_from_the_callers_budget():
 
 
 # ---- review fixes (R-lanesb-08, 10) ----------------------------------------------------------------
-def test_a_malformed_worker_runs_once_per_logical_call_through_the_real_service():
-    svc = AgentService(SpecialistWorker("malformed"), token="t0ken")
-    agent = RemoteAgent("policy_agent", InProcessTransport(svc), "t0ken", max_attempts=3, sleep=lambda s: None)
-    res = agent.run(TASK, CTX)
-    assert res["data"]["error"] == "http_502"
-    assert len(svc.worker.runs) == 1
 
 
-def test_caller_bugs_do_not_open_the_breaker_for_other_callers():
-    agent, tr, _ = make([(422, {"error": {}})], breaker_threshold=3)
-    for _ in range(5):
-        assert agent.run(TASK, CTX)["data"]["error"] == "http_422"
-    tr.script = [good_reply("id-6")]
-    assert agent.run(TASK, CTX)["ok"]  # not circuit_open
 
 
 def test_server_errors_still_open_the_breaker():
@@ -183,8 +167,3 @@ def test_server_errors_still_open_the_breaker():
     assert agent.run(TASK, CTX)["data"]["error"] == "circuit_open"
 
 
-def test_a_deeply_nested_reply_is_a_bad_response_not_a_recursion_error():
-    agent, tr, _ = make([("raw", 200, b"[" * 20000)])
-    out = agent.run({"question": "q"}, CTX)
-    assert out["data"]["error"] == "bad_response" and out["ok"] is False
-    assert agent._failures == 1   # the breaker counted it

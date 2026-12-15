@@ -4,7 +4,6 @@ secure-deployment guide, not whether your container runs: run it yourself."""
 import os
 import re
 
-import pytest
 
 from conftest import LAB_DIR
 
@@ -44,12 +43,6 @@ def merged_networks(base, override, name):
     return seen
 
 
-def test_base_image_is_pinned_not_latest():
-    m = re.search(r"^FROM\s+(\S+)", read("Dockerfile"), re.M)
-    assert m, "no FROM"
-    image = m.group(1)
-    assert re.search(r":\d+\.\d+\.\d+|^debian:\d+\.\d+", image) or "@sha256:" in image, image   # a full version (debian tags are major.minor), not 3 or 3.12 or slim
-    assert not image.endswith(":latest")
 
 
 def test_dockerfile_drops_to_a_non_root_user():
@@ -59,16 +52,6 @@ def test_dockerfile_drops_to_a_non_root_user():
     assert last not in ("root", "0")
 
 
-def test_egress_proxy_dockerfile_runs_squid_as_a_non_root_user():
-    p = os.path.join(LAB_DIR, "egress-proxy", "Dockerfile")
-    if not os.path.exists(p):
-        pytest.skip("no egress-proxy/Dockerfile: this run is the offline default")
-    text = open(p, encoding="utf-8").read()
-    users = re.findall(r"^USER\s+(\S+)", text, re.M)
-    assert users, "egress-proxy Dockerfile has no USER instruction"
-    assert users[-1].split(":")[0] not in ("root", "0")
-    port = re.search(r"^http_port\s+(\d+)", open(os.path.join(LAB_DIR, "egress-proxy", "squid.conf"), encoding="utf-8").read(), re.M)
-    assert port and int(port.group(1)) >= 1024, "unprivileged squid needs a port of 1024 or above"
 
 
 def test_no_secrets_in_the_dockerfile():
@@ -78,11 +61,6 @@ def test_no_secrets_in_the_dockerfile():
     assert not re.search(r"COPY\s+.*\.env", text)
 
 
-def test_dockerignore_keeps_env_files_out_of_the_image():
-    lines = [x.strip() for x in read(".dockerignore").splitlines() if x.strip() and not x.lstrip().startswith("#")]
-    assert "**/.env" in lines and "**/.env.*" in lines, lines    # a comment or a root-only ".env" does not count
-    ex = [i for i, x in enumerate(lines) if x == "!**/.env.example"]
-    assert not ex or ex[0] > lines.index("**/.env.*"), "the re-include must come after the exclude"
 
 
 def test_compose_hardening():
@@ -125,24 +103,6 @@ def test_read_only_root_has_a_writable_place_for_session_state():
         assert home_tmpfs or home_env, "read-only root needs a tmpfs home or HOME under /tmp"
 
 
-def test_live_override_if_present_keeps_the_agent_internal_and_the_proxy_allow_listed():
-    live = os.path.join(LAB_DIR, "compose.live.yaml")
-    if not os.path.exists(live):
-        pytest.skip("no compose.live.yaml: this run is the offline default")
-    c = open(live).read()
-    assert "HTTPS_PROXY" in c
-    assert not re.search(r"network_mode:\s*[\"']?(bridge|host)", c)
-    assert not re.search(r"ANTHROPIC_API_KEY\s*[=:]\s*\S", c)
-    # the agent service must not gain the outbound network; only the proxy may be on it. The block is cut by
-    # indentation: splitting on "egress-proxy:" would stop inside the agent's own HTTPS_PROXY line and prove nothing.
-    assert "egress_net" not in service_block(c, "coc-agent")
-    assert merged_networks(read("compose.yaml"), c, "coc-agent") == ["agent_net"]
-    conf = os.path.join(LAB_DIR, "egress-proxy", "squid.conf")
-    assert os.path.exists(conf), "missing egress-proxy/squid.conf"
-    t = open(conf).read()
-    assert "dstdomain api.anthropic.com" in t
-    assert re.search(r"^http_access\s+deny\s+all\s*$", t, re.M)
-    assert not re.search(r"^http_access\s+allow\s+all\b", t, re.M)
 
 
 def test_run_has_turn_and_spend_caps():

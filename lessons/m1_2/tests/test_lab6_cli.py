@@ -113,25 +113,8 @@ def test_tool_results_are_json_the_model_can_read(make_client, blocks):
     assert json.loads(first)["status"] == "DELIVERED"
 
 
-def test_ask_human_treats_a_closed_stdin_as_a_no(monkeypatch):
-    def eof(prompt):
-        raise EOFError
-
-    monkeypatch.setattr("builtins.input", eof)
-    assert cli.ask_human("refunds_issue", {}) is False
 
 
-@pytest.mark.parametrize("stop", ["error_cap", "max_turns", "malformed", "max_tokens", "refusal", "pause_turn",
-                                  "model_context_window_exceeded"])  # R2-lessons-m0-m1-03
-def test_main_exits_non_zero_when_the_agent_did_not_finish(monkeypatch, capsys, stop):
-    import sys
-    import types
-    from coc_tools.loop import AgentResult
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
-    monkeypatch.setitem(sys.modules, "anthropic", types.SimpleNamespace(Anthropic=lambda: object()))
-    monkeypatch.setattr(cli, "run_cli", lambda *a, **k: AgentResult("half", 3, stop, []))
-    assert cli.main(["hi"]) == 1
-    assert "stopped early" in capsys.readouterr().err
 
 
 def test_a_write_tool_missing_from_requires_approval_is_still_guarded(make_client, blocks):

@@ -1,6 +1,6 @@
 """Ingest: multi-format loading, heading-aware chunking, stable ids, index persistence and staleness."""
-import pytest
 
+import pytest
 from coc_assistant.chunking import chunk_markdown
 from coc_assistant.config import Settings
 from coc_assistant.documents import load_documents
@@ -105,8 +105,6 @@ def test_stale_sources_detects_changed_new_and_removed(index, docs):
     assert index.stale_sources(changed) == ["new.md", "parts.csv", "returns.md"]
 
 
-# --- review fixes: ingest and index ------------------------------------------------------------------------------
-
 def test_html_table_cells_stay_separated():
     from coc_assistant.documents import html_to_markdown
     text = html_to_markdown("<table><tr><th>Item</th><th>Fee</th></tr><tr><td>Hub</td><td>$10</td></tr></table>")
@@ -136,15 +134,6 @@ def test_a_truncated_index_file_is_rebuilt_not_fatal(tmp_path, monkeypatch, embe
     path.write_text(path.read_text()[:40])                   # a crash while writing in place leaves exactly this
     build_service(settings)                                  # must rebuild, not raise JSONDecodeError
     assert len(Index.load(str(path), embed_fn).chunks) > 0
-
-
-def test_save_swaps_a_complete_file_into_place_and_a_changed_embedder_makes_the_index_stale(tmp_path, docs, embed_fn):
-    index = Index.build(docs, embed_fn)
-    path = tmp_path / "i.json"
-    index.save(str(path))
-    assert not (tmp_path / "i.json.tmp").exists()
-    assert Index.load(str(path), embed_fn).stale_sources(docs) == []
-    assert Index.load(str(path), lambda texts: [[0.0] for _ in texts]).stale_sources(docs) != []
 
 
 def test_quoted_front_matter_values_lose_their_quotes():

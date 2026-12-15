@@ -152,7 +152,7 @@ Using the schema above, write the errors for each value. Then open the key.
 
 ### Micro-exercise 1.1b (code, 45 min)
 
-Create `schema_check.py` with three functions, then make `test_cu1_schema.py` pass (33 cases).
+Create `schema_check.py` with three functions, then make `test_cu1_schema.py` pass (34 cases).
 
 ```text
 is_type(value, type_name) -> bool        for the seven type names; a bool is NOT an integer or a number;
@@ -579,7 +579,7 @@ Where a hint says "tell Claude Code", it means put that into your spec or plan, 
 **Lab 5: headless runtime**
 1. Nudge: `parse_headless_result` is validation again: four ways to raise, one way to succeed.
 2. Pointer: the cost field is optional, so `cost_usd` is `None` when `total_cost_usd` is absent. A missing `structured_output` is an error, not an empty result.
-3. Near-answer: `json.loads` inside a try, check it is a dict, check `structured_output` is present and a dict, read `total_cost_usd` with `.get`. In the script, read the key from the environment and never print it; `--bare` needs `ANTHROPIC_API_KEY` (M1.1 Sources).
+3. Near-answer: `json.loads` inside a try, check it is a dict, check `structured_output` is present and a dict, read `total_cost_usd` with `.get`. In the script, read the key from the environment and never print it; `--bare` needs `ANTHROPIC_API_KEY` (M1.1 Sources); leave out `--bare` to use your Claude Code login.
 
 ### M1.2 — Tool use
 

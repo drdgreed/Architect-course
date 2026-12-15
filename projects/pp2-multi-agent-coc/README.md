@@ -13,7 +13,7 @@ You do not write this code by hand. You direct Claude Code to build it from `SPE
 | `SPEC.md` | The specification you give Claude Code. Module interfaces, data shapes, constraints, what not to do. |
 | `CLAUDE.md.template` | A starter project `CLAUDE.md`. Copy it to `CLAUDE.md` and adapt it. |
 | `.claude/settings.json.template` | Starter permission rules. Copy it to `.claude/settings.json`. |
-| `acceptance/` | The provided offline test pack (472 tests). Do not edit it. |
+| `acceptance/` | The provided offline test pack (390 tests; see `acceptance/README.md`). Do not edit it. |
 | `data/policies/` | Synthetic policy documents (the PP-1 knowledge base). |
 | `Dockerfile`, `compose.yaml`, `.dockerignore`, `.env.example`, `requirements.txt` | Starter deploy files. Read them, and change what your build needs. |
 | `templates/adr.md`, `templates/review-log.md` | Templates for the two documents you hand in. Copy them to `adr.md` and `review-log.md` at the project root. |
@@ -59,7 +59,7 @@ python3 -m pytest acceptance/test_03_orders_and_write_gate.py   # one file
 
 Python 3.9 or newer. (The Agent SDK, which only the ADR discusses, needs Python 3.10 or newer; nothing in this project imports it.) The tests need only `pytest`. They use a fake model, so no key, no network and no cost. At the start, nearly everything fails with an import error; that is expected.
 
-Instructors check the pack against the reference solution with `LAB_DIR=reference python3 -m pytest`. All 472 tests pass there.
+Instructors check the pack against the reference solution with `LAB_DIR=reference python3 -m pytest`. All 488 tests pass there; 390 of them are in your copy, and instructors keep the rest.
 
 Passing the tests is necessary and not enough. The tests check the rules that matter most (who may spend money, what a person must approve, what a cap stops). They do not check that your reply text is good, that your prompts are sound, or that your ADR reasons well. People grade those.
 
@@ -67,7 +67,7 @@ Passing the tests is necessary and not enough. The tests check the rules that ma
 
 | Phase | Suggested cap | Expected |
 |---|---|---|
-| Building with Claude Code (API key, mid-tier model) | $60 for the whole project; set it as a workspace spend limit in the Console | $25 to $50. UNVERIFIED: an estimate from the average of about $13 per developer per active day that Anthropic's costs page gives for enterprise deployments, over a few active days. Your use will differ; check `/usage`. |
+| Building with Claude Code (mid-tier model) | $60 for the whole project if you pay by API key: set it as a workspace spend limit in the Console. On a seat there is no per-token bill to cap; watch `/usage`. | $25 to $50. UNVERIFIED: an estimate from the average of about $13 per developer per active day that Anthropic's costs page gives for enterprise deployments, over a few active days. Your use will differ; check `/usage`. |
 | One live smoke run of the finished service (10 requests) | $2 | About $0.30. UNVERIFIED: about three cents a request at the lesson price table (Sonnet-tier plan, answer and reply, Haiku-tier routing). Re-check the pricing page. |
 | Acceptance tests | $0 | $0 |
 
@@ -75,7 +75,7 @@ The service enforces its own limits: 8 turns and $0.25 per request, $5 per proce
 
 ## Deploy steps
 
-You do not need Docker for the tests. You need it for this step. Check the files by reading them first; the acceptance pack does.
+You do not need Docker for the tests. You need it for this step, which is not on the hand-in list (see "What to hand in"). Without an API key, read the deploy files and skip `docker compose up`; the acceptance tests check them. Check the files by reading them first; the acceptance pack does.
 
 ```bash
 cp .env.example .env            # untracked; fill in ANTHROPIC_API_KEY and COC_APPROVER_TOKEN

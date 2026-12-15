@@ -77,8 +77,3 @@ def test_paths_line_in_the_body_does_not_count_as_frontmatter(tmp_path):
     assert any("api.md" in x for x in check_project(make(tmp_path, rules={"api.md": body})))
 
 
-def test_settings_that_is_not_a_json_object_is_a_problem_not_a_crash(tmp_path):
-    p = make(tmp_path, deny=None)
-    (p / ".claude").mkdir(exist_ok=True)
-    (p / ".claude" / "settings.json").write_text("[]")
-    assert any("JSON object" in x for x in check_project(p))

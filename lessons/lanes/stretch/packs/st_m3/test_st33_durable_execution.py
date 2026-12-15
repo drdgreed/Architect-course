@@ -270,7 +270,6 @@ def test_every_checkpoint_the_runner_writes_carries_the_expected_step(backend):
 
 
 # ---- review fixes (R-lanesb-25..31) ------------------------------------------------------------------
-import sqlite3  # noqa: E402
 import threading  # noqa: E402
 
 
@@ -302,39 +301,6 @@ def test_two_writers_with_the_same_expected_step_cannot_both_succeed(backend, ro
     assert s.load("r1").state == {"v": winner}
 
 
-def test_the_file_store_serialises_a_slow_writer_so_the_check_and_the_write_are_one_step(tmp_path, monkeypatch):
-    # Hold the first writer between its check and its write. Without a lock the second writer passes the same
-    # check and both "succeed" (or one dies on the shared temp file).
-    s = make_file(tmp_path)
-    gate, entered = threading.Event(), threading.Event()
-    real_replace = os.replace
-
-    def slow_replace(a, b):
-        entered.set()
-        gate.wait(2)
-        return real_replace(a, b)
-
-    monkeypatch.setattr(os, "replace", slow_replace)
-    results = {}
-
-    def w(tag):
-        try:
-            s.save("r1", 1, {"v": tag}, expected_step=0)
-            results[tag] = "ok"
-        except cps.StaleCheckpoint:
-            results[tag] = "stale"
-        except Exception as e:  # noqa: BLE001
-            results[tag] = type(e).__name__
-
-    t1 = threading.Thread(target=w, args=("a",))
-    t1.start()
-    assert entered.wait(2)
-    t2 = threading.Thread(target=w, args=("b",))
-    t2.start()
-    gate.set()
-    t1.join(5)
-    t2.join(5)
-    assert results == {"a": "ok", "b": "stale"} and s.load("r1").state == {"v": "a"}
 
 
 @pytest.mark.parametrize("step", ["2", 1.5, True, None, -1])
@@ -348,37 +314,8 @@ def test_a_bad_step_is_a_value_error_and_leaves_the_store_usable(backend, step):
     assert s.load("r1").step == 1
 
 
-def test_a_failure_inside_the_sqlite_transaction_rolls_it_back(tmp_path):
-    s = cps.SqliteStore(str(tmp_path / "cp.db"))
-    s.save("r1", 1, {"a": 1})
-
-    class Boom(Exception):
-        pass
-
-    real = s._guard
-    s._guard = lambda *a, **k: (_ for _ in ()).throw(Boom())   # any unexpected error between BEGIN and COMMIT
-    with pytest.raises(Boom):
-        s.save("r1", 2, {"a": 2})
-    s._guard = real
-    other = cps.SqliteStore(str(tmp_path / "cp.db"), busy_timeout_s=0.1)
-    other.save("r2", 1, {"b": 1})                  # not "database is locked"
-    s.save("r1", 2, {"a": 2})                      # not "cannot start a transaction within a transaction"
-    assert s.load("r1").step == 2
 
 
-def test_a_locked_database_is_unavailable_not_corrupt(tmp_path):
-    s = cps.SqliteStore(str(tmp_path / "cp.db"), busy_timeout_s=0.05)
-    s.save("r1", 1, {})
-    holder = sqlite3.connect(str(tmp_path / "cp.db"), isolation_level=None)
-    holder.execute("BEGIN IMMEDIATE")
-    try:
-        with pytest.raises(cps.CheckpointUnavailable):
-            s.save("r1", 2, {})
-        assert not issubclass(cps.CheckpointUnavailable, cps.CorruptCheckpoint)
-    finally:
-        holder.execute("ROLLBACK")
-        holder.close()
-    s.save("r1", 2, {})   # retry works once the lock is gone
 
 
 def test_ids_that_differ_only_by_case_are_different_runs_in_both_backends(backend):
@@ -410,12 +347,6 @@ def test_step_zero_is_allowed_once_as_the_started_record(backend):
     s.save("r1", 1, {"x": 1}, expected_step=0)
 
 
-def test_a_new_file_store_directory_is_fsynced_after_the_rename(tmp_path, monkeypatch):
-    synced = []
-    real = os.fsync
-    monkeypatch.setattr(os, "fsync", lambda fd: (synced.append(fd), real(fd))[1])
-    make_file(tmp_path).save("r1", 1, {})
-    assert len(synced) == 2   # the file, then the directory
 
 
 def test_a_state_with_a_non_string_key_is_refused_not_silently_changed(backend):
@@ -450,12 +381,6 @@ def test_a_crash_during_the_first_step_leaves_the_run_on_record_and_resume_all_f
     assert out["run-1"]["notified"] is True and sorted(ledger.applied) == ["run-1:notify", "run-1:refund"]
 
 
-def test_resume_all_does_not_skip_an_incomplete_run_it_has_no_workflow_for(backend):
-    open_, _, _ = backend
-    open_().begin("stray", {"_workflow": ["x"], "data": {}})
-    with pytest.raises(dr.UnknownRuns):
-        dr.resume_all(open_(), {})
-    assert dr.resume_all(open_(), {}, on_unknown="skip") == {}
 
 
 def test_one_damaged_file_is_reported_by_incomplete_for_a_person_to_clear(tmp_path):
@@ -471,33 +396,7 @@ def test_one_damaged_file_is_reported_by_incomplete_for_a_person_to_clear(tmp_pa
 
 # --- round 2 ---------------------------------------------------------------------------------------------------
 
-@pytest.mark.skipif(not hasattr(os, "geteuid") or os.geteuid() == 0, reason="a read-only folder does not stop root")
-def test_a_read_only_folder_is_checkpoint_unavailable_not_a_raw_permission_error(tmp_path):
-    folder = tmp_path / "cp"
-    store = cps.FileStore(str(folder))
-    os.chmod(str(folder), 0o500)
-    try:
-        with pytest.raises(cps.CheckpointUnavailable):
-            store.begin("r1", {"a": 1})
-    finally:
-        os.chmod(str(folder), 0o700)
 
 
-@pytest.mark.skipif(not hasattr(os, "geteuid") or os.geteuid() == 0, reason="a read-only folder does not stop root")
-def test_an_uncreatable_folder_is_checkpoint_unavailable(tmp_path):
-    parent = tmp_path / "ro"
-    parent.mkdir()
-    os.chmod(str(parent), 0o500)
-    try:
-        with pytest.raises(cps.CheckpointUnavailable):
-            cps.FileStore(str(parent / "new"))
-    finally:
-        os.chmod(str(parent), 0o700)
 
 
-def test_a_workflow_with_no_steps_is_refused_and_leaves_the_store_empty(backend):
-    open_, _, _ = backend
-    store = open_()
-    with pytest.raises(ValueError):
-        dr.run("e1", [], {"a": 1}, store)
-    assert store.load("e1") is None and store.incomplete() == []

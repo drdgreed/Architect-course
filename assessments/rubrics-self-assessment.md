@@ -15,7 +15,7 @@ Source of truth: spec sections 5 (PP-1), 7 (PP-2), 9.4 (PP-3), 10 (assessment ar
 2. Score each row 0 to 5. The spec fixes three bands per row: 0 to 2 (inadequate), 3 (competent), 4 to 5 (production-grade). Inside a band pick the number with the guide below.
 3. Write one sentence of evidence per score: a file and line, a test name, a command and its output, a measured number. No evidence means drop the score to 3 or lower.
 4. Compute the project score and compare with the gate.
-5. Run the AI reviewer on the same evidence and compare row by row. A gap of more than one point means reread your work.
+5. If you have an API key, run the AI reviewer on the same evidence and compare row by row; without one, skip this step: it is optional, and self-scoring against the rubric is enough for a gate. A gap of more than one point means reread your work.
 6. For any row at 2 or below, the "0 to 2" cell tells you what to build next.
 
 ### Scale inside a band
@@ -82,7 +82,7 @@ Score each 0 to 5. Equal weight (the spec gives none). Then score the same ADR w
 
 ### PP-1 rubric (spec section 5)
 
-Gate to Milestone 2. Pass: 70 percent or more.
+Gate to Milestone 2. Pass: 70 percent or more. Seat-only track (decision D39): the acceptance pack passes, `make eval` runs through the seat route (`COURSE_LLM_ROUTE=seat`; the default `SPEND_CAP_USD` of $5 covers a full run), and the container check uses the fake client. The pass mark, the 30-point maximum and the rubric rows do not change.
 
 **Weights.** The spec and the README show six rows and no weights. This file scores the six rows equally: pass is 21 of 30 (average 3.5). The previous version of this file used five weighted rows and no "Direction and review" row. That did not match the spec and has been removed. If the course owner sets weights, replace this paragraph.
 
@@ -103,7 +103,7 @@ Gate to Milestone 2. Pass: 70 percent or more.
 | Retrieval quality | A re-ranker is present | Before-and-after retrieval scores for BM25 only, dense only, fused and re-ranked; the rewrite step measured |
 | Evaluation | Golden set (56 items provided) scored once | The eval gate exits non-zero below threshold, wired into CI; scores recorded; thresholds explained |
 | Reliability and validation | Output validated against the schema | Repair stops at the turn cap; a model outage degrades to a refusal or escalation |
-| Deployment and docs | Container builds and answers one question | Non-root, read-only, secrets from environment, pinned model ID, spend cap stated, README lets a stranger rerun it. If Docker was not run, say so and cap at 3 |
+| Deployment and docs | Container builds and answers one question. Seat-only track: it builds, `/health` answers and `test_gateway.py` passes with the fake client; a live answer is optional with a key | Non-root, read-only, secrets from environment, pinned model ID, spend cap stated, README lets a stranger rerun it. If Docker was not run, say so and cap at 3 |
 | Direction and review | Spec, tests, CLAUDE.md present; a few findings | Score the log with `rubrics/review-log-rubric.md`; 4 or 5 needs the plan changes and the owner named |
 
 **PP-1 score:** ______ / 30 · ______ percent · **Passed?** Y / N

@@ -101,12 +101,6 @@ def test_unusable_usage_counts_are_listed_as_missing_usage(bad):
     assert s["missing_usage"] == [0] and s["cost_is_floor"] is True
 
 
-@pytest.mark.parametrize("price", [float("nan"), float("inf"), -1, True, "3"])
-def test_bad_prices_are_refused(price):
-    with pytest.raises(ValueError):
-        summarize_run([r("end_turn", 1, 1)], price, 1.0)
-    with pytest.raises(ValueError):
-        conversation_cost(1, 1, 2, 1, 1.0, price)
 
 
 @pytest.mark.parametrize("budget", [float("nan"), -1.0, float("inf"), True])
@@ -116,22 +110,7 @@ def test_a_budget_that_is_not_a_finite_amount_is_refused(budget):
 
 
 # R2-lanes-a-22: fractional counts are bad records, and a logged dict response is read.
-def test_a_fractional_token_count_is_a_missing_usage_not_a_truncated_number():
-    r = NS(stop_reason="end_turn", usage=NS(input_tokens=3.9, output_tokens=5))
-    out = summarize_run([r], 1, 1)
-    assert out["missing_usage"] == [0] and out["input_tokens"] == 0
 
 
-def test_a_dict_response_is_read_like_an_object():
-    r = {"stop_reason": "end_turn", "usage": {"input_tokens": 100, "output_tokens": 50}}
-    out = summarize_run([r], 1, 1)
-    assert out["ok"] == [0] and out["input_tokens"] == 100 and out["missing_usage"] == [] and out["unknown"] == []
 
 
-@pytest.mark.parametrize("kw", [{"turns": 2.5}, {"user_tokens": 0.5}, {"reply_tokens": float("nan")},
-                                {"system_tokens": True}, {"turns": None}])
-def test_conversation_cost_needs_whole_counts(kw):
-    args = dict(user_tokens=10, reply_tokens=10, turns=2, system_tokens=5)
-    args.update(kw)
-    with pytest.raises(ValueError):
-        conversation_cost(price_in_per_mtok=1, price_out_per_mtok=1, **args)

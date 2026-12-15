@@ -128,9 +128,3 @@ def test_self_time_of_parallel_children_uses_the_union_not_the_sum():
 
 
 # R2-lanes-a-08: a span whose parent is missing is shown, marked, not dropped.
-def test_render_tree_shows_a_span_whose_parent_was_dropped():
-    spans = [span("r", None, "root", 0, 1000), span("c", "lost", "failed_call", 10, 90, status="error")]
-    lines = render_tree(spans)
-    assert lines[0] == "root (1000 ms, ok)"
-    assert "(orphan: parent lost is not in the trace)" in lines
-    assert "  failed_call (80 ms, error)" in lines

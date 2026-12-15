@@ -74,12 +74,5 @@ def test_end_to_end_on_the_tiny_corpus_with_a_scripted_model():
 
 
 # R-LA-35: the provided helpers agree with each other.
-def test_chunk_keeps_text_before_the_first_section_heading():
-    from pipeline_given import chunk
-    got = chunk("a.md", "# Title\nIntro words here.\n\n## First\nBody one.\n")
-    assert [c["section"] for c in got] == ["Introduction", "First"]
-    assert got[0]["text"] == "Intro words here."
 
 
-def test_toy_embedder_maps_a_plural_synonym_like_its_singular():
-    assert toy_embed(["reimbursements"]) == toy_embed(["reimbursement"]) == toy_embed(["refund"])

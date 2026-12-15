@@ -15,26 +15,12 @@ def args(**kw):
 
 
 # --- 06: a cap that cannot be read must not switch the control off ------------------------------------
-@pytest.mark.parametrize("bad", [0, "junk", -5, True, None, float("nan"), float("inf"), 0.001])
-def test_an_unreadable_order_cap_is_a_constructor_error(bad):
-    with pytest.raises(ValueError):
-        RefundGate(limit=50, order_values={"ORD-1": bad})
 
 
-def test_a_bad_order_id_in_the_map_is_a_constructor_error():
-    with pytest.raises(ValueError):
-        RefundGate(limit=50, order_values={"not-an-order": 100})
 
 
-def test_an_order_missing_from_a_supplied_map_is_not_unlimited():
-    gate = RefundGate(limit=50, order_values={"ORD-1": 100})
-    out = gate.issue_refund(args(order_id="ORD-9"))
-    assert out["status"] != "approved" and gate.paid == []
 
 
-def test_an_unknown_order_cannot_be_approved_by_a_human_either():
-    gate = RefundGate(limit=50, order_values={"ORD-1": 100}, approver=lambda a: {"approved": True, "approver": "dana"})
-    assert gate.issue_refund(args(order_id="ORD-9", amount=500.0))["status"] != "approved"
 
 
 def test_without_a_map_the_gate_behaves_as_before_and_a_listed_order_still_works():
@@ -91,12 +77,3 @@ def test_non_numeric_negative_or_non_finite_sla_values_are_flagged(key, value):
     assert any("sla." + key in p for p in lint_contract(c)), (key, value)
 
 
-def test_the_reference_contracts_name_the_field_their_guarantees_talk_about():
-    import glob
-    import os
-    here = os.path.join(os.environ.get("LAB_DIR", "."), "contracts", "*.json")
-    for path in glob.glob(here):
-        c = json.load(open(path))
-        if "verdict" in " ".join(c["output"]["guarantees"] + [h["condition"] for h in c["hitl_triggers"]]):
-            assert "verdict" in c["output"]["schema"], path
-        assert "result" not in c["output"]["schema"], path

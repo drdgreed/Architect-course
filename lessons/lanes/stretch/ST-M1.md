@@ -27,7 +27,7 @@ None of this is required for the Core gate. The spec lists these as Stretch item
 - Core M1.1, M1.3 and M1.4 done or in progress. ST-1.1 uses the `MP-1` data and vocabulary; ST-1.2 to ST-1.4 use the PP-1 corpus.
 - Claude Code installed and signed in. Python 3.9 or later and `pytest`. **No API key is needed for any test.**
 - The PP-1 corpus and golden set: `projects/pp1-coc-knowledge-assistant/data/corpus/`, `data/CORPUS.md` and `eval/golden.jsonl`. They are read-only. The pack finds them through the `PP1_DIR` variable, which defaults to that folder in this repository. If you copied the pack elsewhere, set `PP1_DIR` to your PP-1 folder. Tests that need the corpus skip, with a stated reason, when it is missing.
-- Spend. Claude Code use for the four builds is a few dollars each at the published average of about $13 per active day; set a Console limit of $15 for the milestone stretch work ([costs](https://code.claude.com/docs/en/costs)). The only API spend is the two optional live steps (ST-1.1 and ST-1.4). Each states its cap below. Nothing is required to pass.
+- Spend. Claude Code use for the four builds is a few dollars each at the published average of about $13 per active day; if you pay through a Console account, set a Console limit of $15 for the milestone stretch work; on a company seat there is no Console limit to set ([costs](https://code.claude.com/docs/en/costs)). The only API spend is the two optional live steps (ST-1.1 and ST-1.4). Each states its cap below. Nothing is required to pass.
 
 ## How to run a pack
 
@@ -98,14 +98,14 @@ estimate_cost_usd(n_calls, input_tokens_per_call, output_tokens_per_call, price_
 make_claude_call(client, model, max_tokens=1500): wraps client.messages.create(model=, max_tokens=, messages=[...]) with no other
   parameters; returns the text blocks joined (select by block type); raise JudgeCallError unless stop_reason is "end_turn".
 
-Definition of done: test_st11_judge.py passes (54 tests counting parameters).
+Definition of done: test_st11_judge.py passes (44 tests counting parameters).
 ```
 
 **Acceptance tests (provided):** `test_st11_judge.py`. The judges in the tests are fakes: one scripted to know the human label (and to miss exactly one planted problem, `h12`), one biased to long replies, one that obeys an instruction in the reply, one that always prefers the first answer. A plausible wrong implementation fails them: putting the reply outside the delimiters, counting an unparseable reply as correct, running the swap in one order only, grading before checking the call limit.
 
 **What you measure.** With the scripted judge, exact match agrees with the human on 12 of 16 replies and the judge on 15 of 16. That number is a property of the fake, not of any model. The point of the pack is that you now have the instruments. The optional live step puts a real judge in front of them.
 
-**Optional live step (never required to pass).** Run `grade_rows` with `claude-sonnet-5-5` as judge on the 16 candidates, treating `claude-haiku-5-5` as the model under test (the pairing `lessons/M1.1` uses for its stretch judge), then the two probes. Worst case about 130 calls, at about 700 input and 300 output tokens each: roughly $0.60 at the Sonnet 5.5 list prices of $2 and $10 per million tokens that the M3.7 Sources table cites. The token counts are an assumption and the prices must be re-checked on the [pricing page](https://platform.claude.com/docs/en/about-claude/pricing) before you run. **Cap: $1.** Use `max_calls=40` on `grade_rows`, run the probes on a subset if you want fewer calls, and stop at the cap. Put the judge's replies in your report, not the key. A different tier of the same family is not an independent judge; say so in your findings.
+**Optional live step (never required to pass).** Run `grade_rows` with `claude-sonnet-5-5` as judge on the 16 candidates, treating `claude-haiku-5-5` as the model under test (the pairing `lessons/M1.1` uses for its stretch judge), then the two probes. Worst case about 130 calls, at about 700 input and 300 output tokens each: roughly $0.60 at the Sonnet 5.5 list prices of $2 and $10 per million tokens that the M3.7 Sources table cites. The token counts are an assumption and the prices must be re-checked on the [pricing page](https://platform.claude.com/docs/en/about-claude/pricing) before you run. **Cap: $1.** Use `max_calls=40` on `grade_rows`, run the probes on a subset if you want fewer calls, and stop at the cap. On a seat with no key, a seat client (`support/seat_client.py`, see `support/README.md`) can make these calls, but each carries Claude Code's own prompt and costs about $0.08 to $0.10 at list price, so 40 calls is about $4 of estimate; keep `max_calls=40` or skip the live step. Put the judge's replies in your report, not the key. A different tier of the same family is not an independent judge; say so in your findings.
 
 **Review (graded):** at least 4 findings. One must say who is accountable if the judge is wrong. One must address why a fake judge keyed on the message text cannot show that a real model reads the delimiters correctly.
 
@@ -173,7 +173,7 @@ compare_splits(plain_search, graph_search, items, splits, ks=(3, 5, 8)): splits 
   split with no answerable items.
 sensitivity_grid(graph, plain_scores, items, k, seeds_values=(1, 2, 3), max_df_values=(3, 5, 10, 20)) -> {(seeds, max_df): mean graph recall at k}.
 
-Definition of done: test_st12_graph.py passes (39 tests counting parameters).
+Definition of done: test_st12_graph.py passes (36 tests counting parameters).
 ```
 
 **Acceptance tests (provided):** `test_st12_graph.py`. Half run on a six-document inline corpus built so that plain retrieval cannot reach the second hop (`warranty` shares a heading entity with `returns` and none of the question's words). Half run on the PP-1 corpus and pin the numbers below. The tests would fail an implementation that adds graph scores to plain scores and so pushes out plain hits, one that gives the only slot at k=1 to the graph, one that lets the forum post seed (or trusts a document whose `audience` is missing), one that ignores `max_df`, and one that returns plain results only. They do not require the graph to win. They require a measured, honest comparison: both halves reported (the first four multi-document items and the last four), the items that moved named, and the sensitivity of the result to the settings shown.
@@ -255,7 +255,7 @@ summarize(rows, baseline_rows=None) -> requests, hits, hit_rate, false_hits (ser
   mean_latency_s, total_cost_usd and, with a baseline, latency_saved_pct, cost_saved_usd, cost_saved_pct. ValueError on no rows.
 sweep(workload, make_assistant, make_clock, embed_fn, thresholds, guard=salient_match, **replay_kw): one summary per threshold, fresh clock each.
 
-Definition of done: test_st13_cache.py passes (43 tests counting parameters).
+Definition of done: test_st13_cache.py passes (34 tests counting parameters).
 ```
 
 **Acceptance tests (provided):** `test_st13_cache.py`. They pin the reference numbers and include several that a plausible wrong version fails: a TTL that expires at the boundary instead of after it, a guard applied after picking the best entry, a cache that stores a refusal, a real-time call hiding in the code, and no corpus-version invalidation.
@@ -331,7 +331,7 @@ Also create live_compare.py: dry run by default (print the plan, exit 0 if it is
   exit 1 when a call fails, including a network error or timeout, with the tokens and spend so far on stderr; write results/st14_embedding_compare.json;
   never print or write the key.
 
-Definition of done: test_st14_embeddings.py and test_st14_live_script.py pass (56 and 13 tests counting parameters).
+Definition of done: test_st14_embeddings.py and test_st14_live_script.py pass (43 and 10 tests counting parameters).
 ```
 
 **Acceptance tests (provided).** All offline. The hosted service is a fake transport that returns unit vectors and token counts. Wrong versions that fail: omitting `input_type`, matching embeddings by arrival order, accepting a short reply, enforcing a cap after the call, assuming a price, printing the key, opening a socket.

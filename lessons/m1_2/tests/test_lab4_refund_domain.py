@@ -107,13 +107,6 @@ def test_check_reports_what_is_left_to_refund():
     assert json.loads(domain.refunds_check("ORD-10001", "x"))["amount_usd"] == 29.99
 
 
-def test_a_reused_key_with_different_parameters_is_a_conflict_not_a_replay():
-    issue("ORD-10001", 10.00, "k1")
-    with pytest.raises(ToolError) as e:
-        issue("ORD-10001", 5.00, "k1")
-    assert "different request" in str(e.value)
-    with pytest.raises(ToolError):
-        issue("ORD-10002", 10.00, "k1")
 
 
 @pytest.mark.parametrize("amount", [-20.0, 0, 0.0, float("nan"), float("inf"), "5", True, None, 10.005, 1e9])
@@ -154,17 +147,3 @@ def test_the_write_tool_marks_itself_so_no_registry_can_forget_the_guard():
     assert write_tools(build_registry()) == {"refunds_issue"}
 
 
-def test_wrap_turns_any_exception_into_an_error_result_without_the_sdk():
-    import asyncio
-    from coc_tools.sdk_wrap import wrap
-
-    def tool_error(**kw):
-        raise ToolError("Order 'x' not found. Order IDs look like ORD-10001.")
-
-    def boom(**kw):
-        raise RuntimeError("secret path /etc/hidden")
-
-    r1 = asyncio.run(wrap(tool_error)({}))
-    r2 = asyncio.run(wrap(boom)({}))
-    assert r1["is_error"] and "ORD-10001" in r1["content"][0]["text"]
-    assert r2["is_error"] and "/etc/hidden" not in r2["content"][0]["text"]

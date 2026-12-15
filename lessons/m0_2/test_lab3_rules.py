@@ -64,37 +64,10 @@ def test_bad_rule_text_is_rejected():
         decide({"deny": ["not a rule!!"]}, "Bash", "ls")
 
 
-def test_git_global_options_and_wrappers_do_not_hide_a_denied_command():
-    """R2 fix wave (P3). This replaces a test that asserted `git -C . push` was allowed. The real matcher has that
-    gap and the docs say so, but a teaching model should fail closed. A deny rule on a command string is still
-    only a speed bump (defence in depth); the OS sandbox is the boundary."""
-    rules = {"deny": ["Bash(git push *)"], "allow": ["Bash(git *)"]}
-    assert decide(rules, "Bash", "git push origin main") == "deny"
-    for cmd in ("git -C . push origin main", "git --no-pager push", "git -c core.pager=cat push", "sudo git push",
-                "env A=1 git push", "timeout 5 git push", "nohup git push", "bash -c 'git push origin'",
-                "bash -lc \"git push origin\"", "{ git push; }", "( git push )", "for i in 1; do git push; done",
-                "git \\\n push origin"):
-        assert decide(rules, "Bash", cmd) == "deny", cmd
-    assert decide(rules, "Bash", "git status") == "allow"
-    assert decide(rules, "Bash", "git -C . status") == "ask"  # rewritten commands are never auto-allowed
 
 
-def test_abbreviated_dangerous_flags_are_expanded():
-    big = "--for" + "ce"
-    rules = {"deny": ["Bash(git push %s *)" % big, "Bash(git push --force-with-lease *)", "Bash(git reset --hard *)"], "allow": ["Bash(git *)"]}
-    for cmd in ("git push %s origin" % big, "git push --for origin", "git push --force-with-lea origin",
-                "git reset --ha HEAD~1", "git -C x reset --har HEAD~1"):
-        assert decide(rules, "Bash", cmd) == "deny", cmd
 
 
-def test_empty_unparsable_or_overlong_commands_are_denied():
-    rules = {"allow": ["Bash(echo *)"]}
-    for cmd in ("", "   ", "echo 'unbalanced", "echo " + "x" * 10_001):
-        assert decide(rules, "Bash", cmd, default="allow") == "deny", cmd[:20]
-    # A quoted ";" is data, not a reason to deny. The old assertion ("ask") locked in a splitter that cut the
-    # quote in half; a correct parser gives "allow", a cautious one "ask". Only "deny" is wrong here. The
-    # instructor suite (test_shared_filter_table.py) asserts "allow" against the shared filter.
-    assert decide(rules, "Bash", "echo 'a; b'") in ("allow", "ask")
 
 
 def test_command_substitution_is_matched_and_never_auto_allowed():

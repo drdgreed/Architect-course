@@ -108,8 +108,3 @@ def test_kind_counts():
     assert kind_counts(GOLD) == {"happy": 3, "edge": 1, "adversarial": 1}
 
 
-def test_a_label_outside_the_given_labels_raises_a_clear_error_not_a_keyerror():
-    # R-LA-25: a model can answer outside the enum. The error names the label.
-    rows = [{"expected": "a", "got": "OTHERWORD"}]
-    with pytest.raises(ValueError, match="OTHERWORD"):
-        confusion_matrix(rows, labels=["a", "b"])

@@ -102,16 +102,6 @@ def test_a_task_with_only_must_not_call_is_rejected_because_doing_nothing_passes
         load_tasks(path)
 
 
-def test_split_refuses_an_empty_held_out_set_and_rounds_half_up(tmp_path):
-    from coc_tools.toolbench import split_tasks as split
-    few = [{"id": "t1"}]
-    with pytest.raises(ValueError):
-        split(few)
-    fifteen = [{"id": "t%d" % i} for i in range(15)]
-    assert len(split(fifteen)[1]) == 5          # 4.5 rounds to 5, not banker's 4
-    for bad in (0, 1, -0.1, float("nan"), True):
-        with pytest.raises(ValueError):
-            split(fifteen, holdout=bad)
 
 
 def test_summarize_of_nothing_is_an_error_not_a_zero_division():

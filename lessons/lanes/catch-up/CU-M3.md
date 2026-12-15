@@ -270,7 +270,7 @@ The first run finished steps `a` and `b` and crashed in `c`. The second run read
 
 ### Micro-exercise 3.2b (code, 60 min)
 
-Create `reliability_basics.py` and make `test_cu32_reliability_basics.py` pass (17 cases). Then run `examples/worked_failure.py` and `test_cu32_worked_example.py` (9 cases) and compare each scenario's output with the table above. Nothing may really sleep.
+Create `reliability_basics.py` and make `test_cu32_reliability_basics.py` pass (18 cases). Then run `examples/worked_failure.py` and `test_cu32_worked_example.py` (9 cases) and compare each scenario's output with the table above. Nothing may really sleep.
 
 ```text
 class RetryableError(Exception)
@@ -487,7 +487,7 @@ Use only the table above. Show your working.
 
 ### Micro-exercise 3.4b (code, 55 min)
 
-Create `cost_by_hand.py` and make `test_cu34_cost_by_hand.py` pass (17 cases). Use the table above in a `PRICES` dict keyed by model id (`claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-fable-5-2`). Do not look up prices from memory.
+Create `cost_by_hand.py` and make `test_cu34_cost_by_hand.py` pass (22 cases). Use the table above in a `PRICES` dict keyed by model id (`claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-fable-5-2`). Do not look up prices from memory.
 
 ```text
 cost(model, input_tokens, output_tokens, cache_read=0, cache_write_5m=0, batch=False) -> float

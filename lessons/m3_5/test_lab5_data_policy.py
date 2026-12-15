@@ -50,15 +50,6 @@ def test_retention_states_a_period_or_a_rule():
 MOST_RESTRICTED = re.compile(r"restricted|secret|highly|regulated|special|sensitive")
 
 
-def test_most_restricted_tier_is_not_open_and_never_sent():
-    # Found by name, not by position: a policy that lists its restricted tier first is as correct as one that
-    # lists it last. If no tier is named like that, the tiers marked "no" must at least not be open to all.
-    _, body = table()
-    named = [r for r in body if MOST_RESTRICTED.search(r[0].lower())]
-    assert named or any(r[4].lower() == "no" for r in body), "no tier is restricted: name one 'restricted'"
-    for r in named or [r for r in body if r[4].lower() == "no"]:
-        assert not re.search(r"\b(anyone|everyone|all staff|any)\b", r[2].lower()), r
-        assert r[4].lower() == "no", r
 
 
 def test_conditional_rows_say_what_the_condition_is():

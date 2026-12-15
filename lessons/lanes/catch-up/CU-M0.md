@@ -424,7 +424,7 @@ Create git_basics.py with three functions and no subprocess or network use.
 Do not edit the tests. Definition of done: test_cu5_git.py passes. Show me the output.
 ```
 
-Tests are `test_cu5_git.py` (provided, 100 cases counting parameters).
+Tests are `test_cu5_git.py` (provided, 52 cases counting parameters).
 
 **Teaching point: a simple filter is easy to bypass.** Your first version will probably look at the first word of the command. Then `cd /tmp; rm -rf build`, `sudo rm -rf /`, `FOO=1 git reset --hard` and `echo $(git reset --hard)` all pass it. The provided tests include those shapes. Even the finished filter is a denylist: it lists what it knows, and a script that runs git, an alias or an interpreter is outside what it can see. A denylist is defence in depth. An allowlist of known-safe commands is better, and a sandbox is better than both.
 

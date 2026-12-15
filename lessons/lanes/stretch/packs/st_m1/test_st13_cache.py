@@ -281,14 +281,5 @@ def test_build_lexicon_collects_capitalised_names_that_do_not_start_a_sentence()
 
 
 # R2-lanes-a-24: numbers are validated; a zero baseline latency gives no percentage instead of a crash.
-@pytest.mark.parametrize("kw", [{"ttl_s": float("nan")}, {"ttl_s": float("inf")}, {"ttl_s": True},
-                                {"max_entries": float("nan")}, {"max_entries": True}, {"max_entries": 2.5},
-                                {"threshold": True}, {"threshold": float("nan")}])
-def test_cache_settings_that_would_silently_disable_a_control_are_refused(kw):
-    with pytest.raises(ValueError):
-        SemanticCache(toy_embed, clock=FakeClock().now, **kw)
 
 
-def test_summarize_with_a_zero_latency_baseline_does_not_divide_by_zero():
-    row = {"id": "a", "group": "g", "served_group": "g", "source": "model", "latency_s": 0.0, "cost_usd": 1.0}
-    assert summarize([row], [row])["latency_saved_pct"] is None

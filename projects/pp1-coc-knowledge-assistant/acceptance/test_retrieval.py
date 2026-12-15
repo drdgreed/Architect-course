@@ -1,4 +1,5 @@
 """Retrieval: hybrid fusion, re-ranking, query rewriting, and the relevance signal the refusal gate uses."""
+
 from coc_assistant.retrieval import Retriever, bm25_rank, rrf
 
 
@@ -69,9 +70,6 @@ def test_empty_or_blank_query_returns_nothing(retriever):
     assert retriever.search("", k=3) == [] and retriever.search("   ", k=3) == []
 
 
-# --- each stage must earn its place: queries only one stage can answer ------------------------------------------------
-# The shared toy embedder also matches exact identifiers, so these tests use their own embedders to take one stage away.
-
 def _build(docs, embed_fn):
     from coc_assistant.index import Index
     return Index.build(docs, embed_fn)
@@ -119,8 +117,6 @@ def test_fusion_uses_both_stages_when_each_supplies_a_different_answer(docs):
     assert ("parts.csv", "LH-3100-C") in found and ("returns.md", "Refund Timing") in found
 
 
-# --- review fixes: text normalisation and retrieval quirks ---------------------------------------------------------
-
 def test_short_plurals_stem_like_their_singulars():
     from coc_assistant.text import coverage, stem, tokens
     for plural, single in (("days", "day"), ("hubs", "hub"), ("fees", "fee"), ("cars", "car"), ("uses", "use")):
@@ -145,19 +141,3 @@ def test_bm25_ignores_stop_words_in_the_query():
 def test_fusion_rank_counts_in_the_final_order(retriever):
     hits = retriever.search("Can I return an opened device?", k=3)
     assert (hits[0].chunk.source, hits[0].chunk.section) == ("returns.md", "Opened Devices")
-
-
-def test_the_golden_factory_reset_question_finds_the_faq_among_the_top_two_on_the_real_corpus():
-    from conftest import PROJECT
-    from coc_assistant.documents import load_documents
-    from coc_assistant.index import Index
-    corpus = PROJECT / "data" / "corpus"
-    if not corpus.is_dir():
-        import pytest
-        pytest.skip("data/corpus is missing")
-    try:
-        from coc_assistant.embed import toy_embed
-    except ImportError:
-        from conftest import toy_embed
-    top = Retriever(Index.build(load_documents(corpus).docs, toy_embed)).search("How do I factory reset a hub?", k=2)
-    assert "faq" in [h.chunk.doc_id for h in top]

@@ -300,6 +300,8 @@ By course completion, the learner can:
 | Deployment & docs | runs only locally, no docs | containerized and deployed, thin README | container + README + ADR + reproducible env + stated spend cap |
 | Direction & review (Claude Code) | no spec; generated output accepted unread | spec + tests; diff skimmed | spec, plan-mode review, ≥3 logged review findings, accountable owner named |
 
+> **Seat-only track (D39).** A learner with a Claude Code seat and no API key meets the PP-1 definition of done as follows: the acceptance pack passes; `make eval` runs through the seat route (`COURSE_LLM_ROUTE=seat`; the default `SPEND_CAP_USD` of $5 covers a full run); the container check uses the fake client (image build, `/health`, `test_gateway.py`), because the container image has no Claude Code login. A live container answer is optional and needs an API key. The pass mark (≥70%) and the rubric do not change.
+
 > **Industry framing:** PP-1 is the shape of Intercom **Fin**, Glean Assistant, and Notion Q&A — grounded answers over a permissioned corpus. You are building the production skeleton those products share.
 
 ---
@@ -580,7 +582,7 @@ By course completion, the learner can:
 **Industry example** — `IE-COST-Caching`: prompt caching + a small-model-first cascade cutting a support agent's per-resolution cost by an order of magnitude while holding quality — the economics that decide whether an agent ships.
 
 **Formative** — `FA-3.7` given a cost trace, choose the optimization with the best ROI (cache vs route vs trim). → 3.7c
-**Homework** — `HW-3.7` Add a semantic cache + small-model router to PP-2; report cost/latency/quality before-after on a fixed eval set. → 3.7b/3.7c
+**Homework** — `HW-3.7` Add a semantic cache + small-model router to PP-2; report cost/latency/quality before-after on a fixed eval set. The graded part is the cost model and the offline cache simulation; the live cache-hit-rate arm (`cache_read_input_tokens`) is optional for a learner without a key (D39). → 3.7b/3.7c
 **Scenario items** — `SI-3.7` (model tier selection; context composition and cache breakpoints; relieving the binding constraint; value-based decisions under a cost or SLA ceiling).
 **Summative (partial)** — feeds `SA-M3`, which is completed in M3.9.
 
@@ -590,7 +592,7 @@ By course completion, the learner can:
 - `mLO-3.8a` **[Evaluate]** Select a **deployment surface** (Anthropic API, Amazon Bedrock, Claude Platform on AWS, Claude Models on Google Cloud, Microsoft Foundry) under data-residency, compliance, model-availability and operational-ownership constraints, and state the trade-off accepted.
 - `mLO-3.8b` **[Evaluate]** Select an **agent runtime** (Messages API loop, self-hosted Agent SDK or headless Claude Code, Claude Managed Agents) and justify the trade-offs in latency, feature availability, hosting, session state, sandboxing and data custody.
 - `mLO-3.8c` **[Apply]** Containerize the COC: Dockerfile and compose, non-root user, secrets from the environment, an isolation boundary appropriate to the risk (sandbox runtime, container, gVisor or a microVM), and turn and spend caps.
-- `mLO-3.8d` **[Apply]** Run a small **Managed Agents** session (agent, environment, session, events) under a spend cap, noting its beta status and that it is not ZDR-eligible.
+- `mLO-3.8d` **[Apply]** Run a small **Managed Agents** session (agent, environment, session, events) under a spend cap, noting its beta status and that it is not ZDR-eligible. (Seat-only track, D39: graded on the Lab 4 fake-client output and a statement that no live session was run; the maximum is one band lower than with a live session.)
 - `mLO-3.8e` **[Evaluate]** Manage the **model lifecycle**: pin versions, read deprecation states, regression-test a candidate version, and choose among pin, re-tune prompts, re-baseline evals or defer.
 
 **Curricular content** (→ objective)
@@ -599,7 +601,7 @@ By course completion, the learner can:
 **Industry example** — `IE-RUNTIME-ManagedAgents`: Anthropic's *Scaling Managed Agents with stable interfaces* (April 2026; its on-page heading reads "Decoupling the brain from the hands"), which argues that harnesses encode assumptions that go stale as models improve. A case study in why runtime choice is a lifecycle decision.
 
 **Formative** — `FA-3.8` given a residency requirement and a feature list, name the deciding constraint and the trade-off. → 3.8a/3.8b
-**Homework** — `HW-3.8` Containerize PP-2, run it headless as a non-root user with a spend cap, and run one Managed Agents session on the smallest model tier for under $1; write a one-page surface-and-runtime ADR. → 3.8b/3.8c/3.8d
+**Homework** — `HW-3.8` Containerize PP-2, run it headless as a non-root user with a spend cap, and run one Managed Agents session on the smallest model tier for under $1; write a one-page surface-and-runtime ADR. On the seat-only track (D39) the session is graded on the Lab 4 fake-client output plus a statement that no live session was run, with `mLO-3.8d` capped one band lower; a learner with a Console credential may submit the live output for the full mark. → 3.8b/3.8c/3.8d
 **Scenario items** — `SI-3.8` (deployment-surface and runtime selection; model version migration readiness).
 
 ### Module M3.9 — Stakeholder Communication, SLAs, ADRs & Operational Handoff
@@ -710,7 +712,7 @@ The synthetic-data demo must walk through, live, on instrumentation:
 
 **Self-paced mechanics (recap §0.5).** With no cohort, grading uses **auto-graded checks**, **rubric self-assessment**, the learner-built **AI reviewer (MP-6)**, and **objective gates** (a held-out eval set, passing acceptance-test and eval suites, scenario items). Every rubric in this document doubles as a human-review rubric if a facilitator is present.
 
-**Gating rule.** A milestone unlocks the next only when its `SA` rubric is met **and** its production project passes (`PP-1` ≥70%, `PP-2` ≥70%, `PP-3` ≥75%) and its scenario-item sets are passed at ≥70%. The course completes when PP-3 passes and the capstone defense is recorded.
+**Gating rule.** A milestone unlocks the next only when its `SA` rubric is met **and** its production project passes (`PP-1` ≥70%, `PP-2` ≥70%, `PP-3` ≥75%) and its scenario-item sets are passed at ≥70%. The course completes when PP-3 passes and the capstone defense is recorded. The seat-only track (D39) changes how PP-1's definition of done and the `HW-3.7` and `HW-3.8` evidence are met, not any pass mark or gate; the held-out COC gate (0.90) is unchanged.
 
 ---
 

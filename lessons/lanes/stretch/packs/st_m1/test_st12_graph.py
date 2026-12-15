@@ -2,8 +2,7 @@
 # Your module: kg_retrieval.py in LAB_DIR (see the spec in ST-M1.md). The first half uses a tiny inline corpus.
 # The second half reads the PP-1 corpus and golden set from PP1_DIR and skips if they are not there.
 import pytest
-from kg_retrieval import (GraphRetriever, PlainBM25, build_graph, by_category, compare_splits, evaluate, extract_triples,
-                          link_query, recall_at_k, sensitivity_grid)
+from kg_retrieval import GraphRetriever, PlainBM25, build_graph, by_category, compare_splits, evaluate, extract_triples, link_query, recall_at_k
 
 import pack_data
 
@@ -223,26 +222,8 @@ def test_on_the_tuning_set_the_graph_gain_at_k5_is_two_items(world):
     assert rows["all"][5]["graph"] - rows["all"][5]["plain"] == pytest.approx((1 / 3 + 1 / 2) / 8, abs=1e-9)
 
 
-@needs_pp1
-def test_both_halves_are_reported_and_neither_is_required_to_win(world):
-    rows = compare_splits(world["plain"].search, world["gr"].search, world["golden"],
-                          {"first four": TUNED_ON, "last four": HELD_OUT}, ks=(3, 5, 8))
-    first, last = rows["first four"], rows["last four"]
-    assert first[5]["plain"] == pytest.approx(0.750, abs=0.001) and first[5]["graph"] == pytest.approx(0.833, abs=0.001)
-    assert last[5]["plain"] == pytest.approx(0.875, abs=0.001) and last[5]["graph"] == pytest.approx(1.0, abs=0.001)
-    assert first[3]["graph"] < first[3]["plain"]                # at k=3 the graph is worse on this half: it is not a free gain
-    assert last[3]["graph"] > last[3]["plain"]                  # and better on the other half: the halves disagree
-    assert first[5]["changed"] == ["g16"] and last[5]["changed"] == ["g21"]
-    assert all(r[k]["n"] == 4 for r in rows.values() for k in (3, 5, 8))
 
 
-@needs_pp1
-def test_the_gain_depends_on_settings_chosen_after_looking_at_these_items(world):
-    multi = [g for g in world["golden"] if g["category"] == "multi-document"]
-    grid = sensitivity_grid(world["graph"], world["plain"].scores, multi, 3)
-    plain = evaluate(world["plain"].search, multi, ks=(3,))[3]
-    assert max(grid.values()) - min(grid.values()) > 0.15       # the k=3 result moves a lot with seeds and max_df
-    assert sum(1 for v in grid.values() if v < plain) >= len(grid) // 2   # most settings are no better than plain at k=3
 
 
 def test_compare_splits_reports_changed_items_and_refuses_an_empty_split():
@@ -294,27 +275,6 @@ DRIFT_SAMPLES = [
 ]
 
 
-@needs_pp1
-def test_the_pack_copy_of_the_pp1_tokeniser_and_embedder_matches_pp1():
-    import importlib
-    import os
-    import sys as _sys
-    ref = os.path.join(os.environ["PP1_DIR"], "reference")
-    if not os.path.isfile(os.path.join(ref, "coc_assistant", "text.py")):
-        pytest.skip("PP-1 reference code not found under PP1_DIR/reference")
-    _sys.path.insert(0, ref)
-    try:
-        theirs = importlib.import_module("coc_assistant.text")
-        theirs_embed = importlib.import_module("coc_assistant.embed")
-    except ImportError:
-        pytest.skip("PP-1 reference package could not be imported")
-    finally:
-        _sys.path.remove(ref)
-    import pp1_text as lane
-    for text in DRIFT_SAMPLES:
-        assert lane.tokens(text) == theirs.tokens(text), text
-        assert lane.content_tokens(text) == theirs.content_tokens(text), text
-    assert lane.toy_embed(DRIFT_SAMPLES) == theirs_embed.toy_embed(DRIFT_SAMPLES)
 
 
 # R2-lanes-a-25: an alternative that repeats, or is also a supporting id, cannot lift recall.

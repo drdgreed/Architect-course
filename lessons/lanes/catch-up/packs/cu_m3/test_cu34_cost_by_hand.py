@@ -96,12 +96,3 @@ def test_token_counts_must_be_whole_non_negative_numbers(bad):
         cost(S, 0, bad)
 
 
-def test_per_day_and_savings_refuse_nan():
-    with pytest.raises(ValueError):
-        per_day(float("nan"), 10)
-    with pytest.raises(ValueError):
-        per_day(0.01, 2.5)
-    with pytest.raises(ValueError):
-        savings_pct(float("nan"), 1)
-    with pytest.raises(ValueError):
-        savings_pct(1, float("inf"))

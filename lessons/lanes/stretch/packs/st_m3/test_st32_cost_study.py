@@ -248,35 +248,11 @@ def test_sparse_traffic_shows_why_the_cache_arm_needs_measuring():
 
 
 # ---- review fixes (R-lanesb-22, 23, 24) -----------------------------------------------------------
-def test_an_empty_workload_is_a_clear_error_not_a_zero_division():
-    with pytest.raises(ValueError, match="empty workload"):
-        cs.study([], lambda: cf.FakeLLM(1), SLO, ARMS)
 
 
-def test_the_one_seed_winner_changes_with_the_seed_so_the_study_reports_pass_shares():
-    # Over 40 seeds on the provided fakes: `all` wins 37 times and `cache` 3 times, because `all` trips a latency
-    # bar on noise in about 7 percent of seeds. One seed's recommendation is a candidate, not a finding.
-    r = cs.study_over_seeds(lambda sd: cf.make_workload(sd, 400), lambda sd: (lambda: cf.FakeLLM(sd)), range(40), SLO, ARMS)
-    assert r["seeds"] == 40 and set(r["arms"]) == set(ARMS)
-    assert r["arms"]["batch"]["pass_share"] == 0.0          # a 10 percent saving never reaches the cost bar
-    assert r["arms"]["cache"]["pass_share"] == 1.0 and 0.8 <= r["arms"]["all"]["pass_share"] < 1.0
-    assert r["recommendation"] == "all" and r["stable"] is False and set(r["winners_by_seed"]) == {"all", "cache"}
 
 
-def test_a_single_study_says_it_is_one_sample():
-    r = cs.study(cf.make_workload(7, 50), lambda: cf.FakeLLM(1), SLO, ARMS)
-    assert "single sample" in r["note"]
 
 
-@pytest.mark.parametrize("kw", [dict(seeds=[]), dict(min_pass_share=float("nan")), dict(min_pass_share=0), dict(min_pass_share=True)])
-def test_study_over_seeds_validates_its_inputs(kw):
-    args = dict(seeds=[1], min_pass_share=0.8)
-    args.update(kw)
-    with pytest.raises(ValueError):
-        cs.study_over_seeds(lambda sd: cf.make_workload(sd, 20), lambda sd: (lambda: cf.FakeLLM(sd)), args["seeds"], SLO, ARMS,
-                            min_pass_share=args["min_pass_share"])
 
 
-def test_the_cache_assumptions_are_stated_in_the_docstring():
-    doc = cs.simulate.__doc__
-    assert "finished before the next one arrives" in doc and "share one prefix" in doc

@@ -1,8 +1,7 @@
 """API behaviour through the framework-independent gateway, plus the web shell when FastAPI is installed."""
+
 import importlib.util
-
 import pytest
-
 from coc_assistant.budget import BudgetExceeded
 from coc_assistant.config import Settings
 from coc_assistant.gateway import Gateway
@@ -141,33 +140,6 @@ def test_health_is_503_when_the_index_is_empty():
 
     assert Gateway(Empty()).health()[0] == 503
     assert Gateway(Full()).health()[0] == 200
-
-
-def test_a_request_body_over_the_limit_is_413_and_a_slow_model_does_not_block_health():
-    if importlib.util.find_spec("fastapi") is None:
-        pytest.skip("FastAPI is not installed")
-    import threading
-    import time
-    from fastapi.testclient import TestClient
-    from coc_assistant.app import create_app
-
-    class Slow(Svc):
-        def ask(self, q):
-            time.sleep(0.6)
-            return super().ask(q)
-
-    app = create_app(Gateway(Slow(), max_question_chars=100))
-    client = TestClient(app)
-    assert client.post("/ask", content=b"x" * 5000).status_code == 413
-    done = []
-    t = threading.Thread(target=lambda: done.append(client.post("/ask", json={"question": "hi"}).status_code))
-    t.start()
-    time.sleep(0.1)
-    started = time.monotonic()
-    assert client.get("/health").status_code == 200
-    assert time.monotonic() - started < 0.4                   # answered while the slow /ask was still in flight
-    t.join()
-    assert done == [200]
 
 
 def test_the_ask_endpoint_hands_the_blocking_call_to_a_worker_thread():

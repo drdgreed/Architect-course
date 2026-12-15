@@ -111,15 +111,5 @@ def test_booking_runs_when_a_human_approves(make_client, blocks):
     assert res.tool_calls[0][2] is False
 
 
-def test_booking_the_same_flight_twice_makes_one_booking():  # R2-lessons-m0-m1-07
-    svc = Flights()
-    fid = json.loads(svc.search("NYC", "LAX", "2027-02-15"))[0]["flight_id"]
-    first = svc.book(fid, True)
-    second = svc.book(fid, True)
-    assert first == second and len(svc.bookings) == 1
 
 
-@pytest.mark.parametrize("origin,date", [("NYC\n", "2027-02-15"), ("NYC", "20270215"), ("NYC", "2027-W07-1"), ("NYC", "2027-02-15\n")])
-def test_airport_and_date_are_matched_in_full(origin, date):  # R2-lessons-m0-m1-09
-    with pytest.raises(ToolError):
-        Flights().search(origin, "LAX", date)

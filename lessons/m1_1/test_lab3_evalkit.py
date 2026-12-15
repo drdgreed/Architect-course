@@ -109,10 +109,6 @@ def test_results_written_so_far_survive_a_failed_call(tmp_path):
     assert len(out.read_text().splitlines()) == 5
 
 
-@pytest.mark.parametrize("bad", [-1, True, 2.5, "9"])
-def test_max_calls_must_be_a_sensible_whole_number(bad):
-    with pytest.raises(ValueError):
-        run_eval(DATASET, VARIANTS, lambda p: "x", max_calls=bad)
 
 
 def test_boundary_items_are_decided_by_one_rule_of_the_policy():

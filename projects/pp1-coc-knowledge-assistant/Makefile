@@ -6,18 +6,28 @@ LOAD_ENV = set -a; if [ -f .env ]; then . ./.env; fi; set +a;
 PORT ?= 8000
 LAB ?= .
 
-.PHONY: test eval eval-judge run docker-build docker-up clean
+.PHONY: test eval eval-judge eval-lexical eval-heldout run docker-build docker-up clean
 
 test:
 	$(PYTHON) -m pytest acceptance
 
-# Live eval gate: needs ANTHROPIC_API_KEY and spends money. Exits 1 under any threshold.
+# Live eval gate with the model judge for faithfulness (the floors are set for it). Needs ANTHROPIC_API_KEY or the seat
+# route, and spends money. Exits 1 under any threshold.
 eval:
-	$(LOAD_ENV) PYTHONPATH=$(LAB) $(PYTHON) -m coc_assistant.evalgate --golden eval/golden.jsonl
+	$(LOAD_ENV) PYTHONPATH=$(LAB) $(PYTHON) -m coc_assistant.evalgate --golden eval/golden.jsonl --judge claude
 
-# Same gate with the model judge for claims. Spends two to four times as much as make eval.
+# Same as eval (older name for it).
 eval-judge:
 	$(LOAD_ENV) PYTHONPATH=$(LAB) $(PYTHON) -m coc_assistant.evalgate --golden eval/golden.jsonl --judge claude
+
+# The same gate with the lexical judge: cheaper, and it scores live answers about 0.1 lower on faithfulness, so it fails
+# the floor on a good build. Use it to compare runs, not to gate.
+eval-lexical:
+	$(LOAD_ENV) PYTHONPATH=$(LAB) $(PYTHON) -m coc_assistant.evalgate --golden eval/golden.jsonl
+
+# Held-out items only (eval/split.json): what you report, after you tuned on the development items (--split dev).
+eval-heldout:
+	$(LOAD_ENV) PYTHONPATH=$(LAB) $(PYTHON) -m coc_assistant.evalgate --golden eval/golden.jsonl --judge claude --split heldout
 
 run:
 	$(LOAD_ENV) PYTHONPATH=$(LAB) $(PYTHON) -m uvicorn coc_assistant.app:create_default_app --factory --port $(PORT)

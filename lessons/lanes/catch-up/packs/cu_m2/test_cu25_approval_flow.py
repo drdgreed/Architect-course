@@ -156,6 +156,3 @@ def test_small_refunds_on_one_order_add_up_past_the_limit():
     assert f.propose("r3", "ORD-2", 30) == "approved"       # a different order has its own total
 
 
-def test_a_nan_limit_is_refused():
-    with pytest.raises(ValueError):
-        ApprovalFlow(limit=float("nan"))

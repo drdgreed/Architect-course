@@ -16,8 +16,27 @@ A professional engineer, new to LLM systems or well past them. There are three l
 
 - Professional engineering experience: you can read and review code, use the command line and Git, and understand basic HTTP and JSON. You do not need to write Python.
 - No prior machine-learning or LLM experience. Milestone 0 builds the mental model and the working method.
-- Claude Code access, and an Anthropic API key with billing for the headless, Agent SDK and Managed Agents work. Labs build on a mid-tier model and run bulk evals on the smallest tier. Each project carries a suggested spend cap.
+- A Claude Code login, for example through a company Claude Enterprise seat. An Anthropic API key from the Console is optional: the labs and acceptance packs run offline, and [Access paths](#access-paths) says what a login alone covers and which homework steps need a key. Labs build on a mid-tier model and run bulk evals on the smallest tier. Each project carries a suggested spend cap.
 - To run the offline packs yourself: Python 3.9 or later and `pytest`.
+
+## Access paths
+
+You need a Claude Code login. You do not need an Anthropic API key to start, because every acceptance pack runs offline against scripted fakes and the Claude Code labs use your login. The two routes below cover the rest.
+
+| What you do | Claude Code login only (for example an Enterprise seat) | Login plus a capped API key (Console) |
+|---|---|---|
+| Labs and acceptance packs for all 21 modules and the three projects | Yes, offline | Yes |
+| Labs that direct Claude Code (plan mode, hooks, skills, subagents, headless `claude -p`) | Yes | Yes |
+| PP-1 live evaluation (`make eval`) | Yes, through the seat route: `export COURSE_LLM_ROUTE=seat`. `make eval` uses the model judge: about $1 to $3.30 at list price (measured 2026-12-12; the higher figure is a cold start). `make eval-lexical` is about $0.45. The default `SPEND_CAP_USD` of $5 covers either. See [`support/README.md`](support/README.md) | Yes, directly, with `SPEND_CAP_USD` |
+| Homework that grades a live call to the Messages API, Managed Agents or a GitHub secret | No: these need a key or a credential. The lesson names each one and says who provides it | Yes |
+
+An audit of the 171 labs, homework items and projects found that 126 need nothing beyond the login, 31 need a key only for an optional or secondary step, and 14 grade a live API step. Today the seat route covers PP-1; for the other live steps the lesson says what to do, either an offline pack, an optional step, or a step run with a key.
+
+Three facts to know before you start:
+
+- `claude -p` runs on your login. `claude --bare -p` does not: bare mode ignores the login and needs `ANTHROPIC_API_KEY`.
+- A stray `ANTHROPIC_API_KEY` in your shell overrides the login in `-p` runs and bills the key. Unset it unless you mean to use it.
+- A call through `SeatClient` costs about $0.004 when Claude Code's short prompt is cached (it stays cached for about five minutes) and up to about $0.03 after a pause. Measured on 2026-12-12, a full PP-1 eval of 66 calls cost about $0.43 at list price. A plain `claude -p` call without `SeatClient`'s settings carries Claude Code's full prompt, about 32,000 tokens, and costs about $0.08 to $0.10. All of these are estimates, not your bill.
 
 ## Lanes
 
@@ -81,8 +100,8 @@ What you work with at each milestone:
 | Milestone | Lessons and packs | Project assets | Assessment assets |
 |---|---|---|---|
 | 0 Foundations | `M0.1`, `M0.2`; packs `m0_1`, `m0_2` | none (working method and tooling) | `SA-M0` bank; formative quizzes |
-| 1 Retrieval | `M1.1` to `M1.4`; packs `m1_1` to `m1_4` | PP-1: `SPEC.md`, `CLAUDE.md.template`, acceptance pack, `data/`, Dockerfile, compose, templates | scenario sets, `MP-1` to `MP-3`, rubric |
-| 2 Orchestration | `M2.1` to `M2.6`; packs `m2_1` to `m2_6` | PP-2: contracts, approval gate, acceptance pack, deploy files | scenario sets, `MP-4`, `MP-5`, rubric |
+| 1 Retrieval | `M1.1` to `M1.4`; packs `m1_1` to `m1_4` | PP-1: `SPEC.md`, `CLAUDE.md.template`, acceptance pack, `data/`, Dockerfile, compose, templates | scenario sets, `MP-1`, `MP-2`, rubric |
+| 2 Orchestration | `M2.1` to `M2.6`; packs `m2_1` to `m2_6` | PP-2: contracts, approval gate, acceptance pack, deploy files | scenario sets, `MP-3` to `MP-5`, rubric |
 | 3 Production | `M3.1` to `M3.9`; packs `m3_1` to `m3_9` | PP-3: planner, executor and critic starter, eval gate, governance pack, CI starter | scenario sets, `MP-6` judge, held-out gate, `eval/` |
 
 Lanes sit beside the Core path and never replace a gate. **Catch-up** (`lessons/lanes/catch-up`, four files `CU-M0` to `CU-M3`, about 39 hours in total) gives a diagnostic, primers with small exercises, and a three-level hint ladder for each Core lab. **Stretch** (`lessons/lanes/stretch`, `ST-M0` to `ST-M3` and `ST-PP3`, about 49 hours) gives harder variants, scale challenges, reading lists and a Distinction rubric.
@@ -169,8 +188,8 @@ Work in plan mode first. Give Claude Code `SPEC.md`, read its plan, save the tra
 ## Spend and safety
 
 - **Set a cap before any live call.** Suggested caps are in each project README: PP-1 stops at `SPEND_CAP_USD` (default $5); PP-3 suggests about $20 for the whole build on a mid-tier model and $0.50 per live platform run (`COC_MAX_BUDGET_USD`). Price figures in the course are a snapshot dated 2026-12-09 and are UNVERIFIED against the live pricing page.
-- **Keys stay in your shell.** Export `ANTHROPIC_API_KEY` in the environment. Never put it in a file, an image or a prompt.
-- **Offline by default.** The acceptance packs, the eval harness, the generators and the AI-judge tests use scripted fake clients. Nothing spends money until you set a key and ask for a live run.
+- **Keys stay in your shell.** Export `ANTHROPIC_API_KEY` in the environment. Never put it in a file, an image or a prompt. A seat login does not authenticate the Messages API, the Batches API, `count_tokens` or Managed Agents.
+- **Offline by default.** The acceptance packs, the eval harness, the generators and the AI-judge tests use scripted fake clients. Nothing spends money until you set a key (or switch on the seat route) and ask for a live run.
 - **Permissions.** Use plan mode, then `acceptEdits` with the allow, ask and deny rules in each `.claude/settings.json.template`. Do not use `bypassPermissions` outside a container or VM with no access to your files or credentials.
 - **Synthetic data only.** Every person, company and order in this repository is invented. Do not add real customer data.
 
@@ -185,7 +204,7 @@ The v0.2 refactor is a draft awaiting owner sign-off. Re-run on 2026-12-10, afte
 | Check | Result |
 |---|---|
 | `python3 tools/run_all_offline.py` (48 suites, Python 3.9) | 7,037 passed, 24 skipped, 4 failures expected by design (the HW-1.4 learner-submission tests in `m1_4`), 0 errors |
-| PP-1, PP-2, PP-3 acceptance packs against `reference/` | 269, 488 and 492 passed |
+| PP-1, PP-2, PP-3 acceptance packs against `reference/` | 304, 488 and 492 passed |
 | Mutation checks on the PP-2 and PP-3 packs | PP-2: 518 mutants, 496 killed, 22 equivalent, 0 real survivors. PP-3: 248 mutants, 236 genuine, all killed; 6 spec-silent and 6 equivalent |
 | `tools/code_check.py` (37 static checks) and `tools/check_course.py` | 0 errors, 0 warnings; clean |
 | Scenario items | 278 in 20 sets, 0 validation problems; length-bias limit enforced |

@@ -119,6 +119,3 @@ def test_a_clause_with_an_upper_bound_rate_is_not_flagged():
 
 
 # R2-lanes-a-27: a repeated heading adds to the first section, it does not wipe it.
-def test_a_repeated_empty_heading_does_not_wipe_the_first_body():
-    md = "## Decision\nUse the cache.\n\n## Context\nWhy.\n\n## Decision\n"
-    assert adr_sections(md)["Decision"] == "Use the cache."

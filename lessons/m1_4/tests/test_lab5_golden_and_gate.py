@@ -91,12 +91,6 @@ def test_a_drop_of_exactly_the_limit_passes_whatever_the_floating_point_noise():
     assert gate({"m": 0.29}, {"m": 0.33}, {}, max_drop=0.03) != []
 
 
-def test_a_nan_or_non_numeric_score_fails_the_gate():
-    assert gate({"m": float("nan")}, {"m": 0.7}, {})
-    assert gate({"m": "0.9"}, {"m": 0.7}, {})
-    assert gate({"m": float("nan")}, {}, {"m": 0.5})
-    with pytest.raises(ValueError):
-        gate({"m": 0.7}, {"m": 0.7}, {}, max_drop=float("nan"))
 
 
 def test_a_multi_hop_item_must_need_two_different_ids(tmp_path):

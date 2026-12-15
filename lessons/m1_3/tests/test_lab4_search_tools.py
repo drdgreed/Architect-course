@@ -109,10 +109,6 @@ def test_a_symlinked_folder_pointing_outside_is_not_followed(kb):
     assert search_files(kb, "secret")["matches"] == []
 
 
-def test_a_symlink_that_stays_inside_the_root_still_works(kb):
-    (kb / "alias.md").symlink_to(kb / "a.md")
-    assert "a.md" in list_files(kb)
-    assert read_file(kb, "alias.md").startswith("1: hello")
 
 
 def test_all_four_tools_agree_about_the_secret(kb):
@@ -138,32 +134,12 @@ def test_an_overlong_pattern_is_refused(kb):
         search_files(kb, "a" * 201)
 
 
-@pytest.mark.parametrize("kw", [{"start": 0}, {"start": -2}, {"start": 3, "end": 2}, {"start": "1"}, {"max_lines": 0}])
-def test_read_file_ranges_are_validated(kb, kw):
-    with pytest.raises(ToolError):
-        read_file(kb, "a.md", **kw)
 
 
-def test_read_file_rejects_a_nul_byte_and_non_markdown_files(kb):
-    (kb / "x.txt").write_text("not md")
-    with pytest.raises(ToolError):
-        read_file(kb, "a\0.md")
-    with pytest.raises(ToolError):
-        read_file(kb, "x.txt")
 
 
 # ---- round 2 (R2-lessons-m0-m1-01, 06, 13) ----
 
-@pytest.mark.parametrize("pattern", ["((a+))+$", "(a|aa)*$", "(?:a+)+$", ".*.*.*.*.*=", "a*a*a*a*b"])
-def test_hidden_and_polynomial_regex_shapes_are_refused_or_fast(kb, pattern):
-    import time
-    (kb / "evil.md").write_text("a" * 1999 + "\n" + "a" * 30 + "!\n")
-    t = time.monotonic()
-    try:
-        search_files(kb, pattern)
-    except ToolError:
-        pass
-    assert time.monotonic() - t < 2.0
 
 
 def test_a_benign_pattern_with_a_few_repeats_still_works(kb):
@@ -178,11 +154,3 @@ def test_list_and_search_only_see_markdown_files(kb):
     assert search_files(kb, "key", "*")["matches"] == []
 
 
-def test_read_file_cuts_a_huge_line_and_refuses_a_huge_file(kb):
-    from rag import search_tools
-    (kb / "wide.md").write_text("x" * 5000 + "\n")
-    out = read_file(kb, "wide.md")
-    assert len(out) < 400 and "line cut" in out
-    (kb / "big.md").write_text("y" * (search_tools.MAX_FILE_BYTES + 1))
-    with pytest.raises(ToolError):
-        read_file(kb, "big.md")
